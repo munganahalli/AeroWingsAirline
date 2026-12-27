@@ -31,6 +31,22 @@
       "passwordHash": "265b45fcb99764fc18010974f39636881e95b63b270b0993621bcc704a93f85a",
       "role": "admin",
       "createdAt": "2026-10-23T15:21:25.519Z"
+    },
+    {
+      "id": "usr_fyl06k0j",
+      "name": "A B",
+      "email": "nootp-bkg@example.com",
+      "passwordHash": "08409949a47ccad7095c19080651bb6e2a860de3fa1e23382356c24afb435533",
+      "role": "customer",
+      "createdAt": "2026-12-27T10:00:07.667Z"
+    },
+    {
+      "id": "usr_xyhttjkw",
+      "name": "A B",
+      "email": "blocked-test@example.com",
+      "passwordHash": "08409949a47ccad7095c19080651bb6e2a860de3fa1e23382356c24afb435533",
+      "role": "customer",
+      "createdAt": "2026-12-27T10:35:38.766Z"
     }
   ],
   "bookings": [
@@ -35266,9 +35282,4094 @@
       },
       "status": "SCHEDULED",
       "gate": "T2-G1"
+    },
+    {
+      "id": "fl-pbf-cjb-indigo",
+      "flightNumber": "6E-277",
+      "airline": "IndiGo",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T05:00:00.000Z",
+      "arrivalTime": "2026-12-29T06:43:00.000Z",
+      "duration": "1h 43m",
+      "stops": 0,
+      "prices": {
+        "economy": 85,
+        "premiumEconomy": 132,
+        "business": 264,
+        "first": 468
+      },
+      "availableSeats": {
+        "economy": 30,
+        "premiumEconomy": 10,
+        "business": 6,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G18"
+    },
+    {
+      "id": "fl-pbf-cjb-air-india",
+      "flightNumber": "AI-620",
+      "airline": "Air India",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T05:18:00.000Z",
+      "arrivalTime": "2026-12-29T07:04:00.000Z",
+      "duration": "1h 46m",
+      "stops": 0,
+      "prices": {
+        "economy": 95,
+        "premiumEconomy": 147,
+        "business": 295,
+        "first": 523
+      },
+      "availableSeats": {
+        "economy": 35,
+        "premiumEconomy": 13,
+        "business": 7,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G22"
+    },
+    {
+      "id": "fl-pbf-cjb-air-india-express",
+      "flightNumber": "IX-526",
+      "airline": "Air India Express",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T05:36:00.000Z",
+      "arrivalTime": "2026-12-29T07:25:00.000Z",
+      "duration": "1h 49m",
+      "stops": 0,
+      "prices": {
+        "economy": 88,
+        "premiumEconomy": 136,
+        "business": 273,
+        "first": 484
+      },
+      "availableSeats": {
+        "economy": 40,
+        "premiumEconomy": 16,
+        "business": 8,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G9"
+    },
+    {
+      "id": "fl-pbf-cjb-akasa-air",
+      "flightNumber": "QP-580",
+      "airline": "Akasa Air",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T05:39:00.000Z",
+      "arrivalTime": "2026-12-29T07:31:00.000Z",
+      "duration": "1h 52m",
+      "stops": 0,
+      "prices": {
+        "economy": 89,
+        "premiumEconomy": 138,
+        "business": 276,
+        "first": 490
+      },
+      "availableSeats": {
+        "economy": 45,
+        "premiumEconomy": 19,
+        "business": 9,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G34"
+    },
+    {
+      "id": "fl-pbf-cjb-spicejet",
+      "flightNumber": "SG-856",
+      "airline": "SpiceJet",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T05:57:00.000Z",
+      "arrivalTime": "2026-12-29T10:18:00.000Z",
+      "duration": "4h 21m",
+      "stops": 1,
+      "prices": {
+        "economy": 107,
+        "premiumEconomy": 166,
+        "business": 332,
+        "first": 589
+      },
+      "availableSeats": {
+        "economy": 50,
+        "premiumEconomy": 22,
+        "business": 10,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G16"
+    },
+    {
+      "id": "fl-pbf-cjb-star-air",
+      "flightNumber": "S5-469",
+      "airline": "Star Air",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T06:00:00.000Z",
+      "arrivalTime": "2026-12-29T07:58:00.000Z",
+      "duration": "1h 58m",
+      "stops": 0,
+      "prices": {
+        "economy": 122,
+        "premiumEconomy": 189,
+        "business": 378,
+        "first": 671
+      },
+      "availableSeats": {
+        "economy": 55,
+        "premiumEconomy": 25,
+        "business": 11,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G25"
+    },
+    {
+      "id": "fl-pbf-cjb-alliance-air",
+      "flightNumber": "9I-549",
+      "airline": "Alliance Air",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T06:18:00.000Z",
+      "arrivalTime": "2026-12-29T08:19:00.000Z",
+      "duration": "2h 01m",
+      "stops": 0,
+      "prices": {
+        "economy": 74,
+        "premiumEconomy": 115,
+        "business": 229,
+        "first": 407
+      },
+      "availableSeats": {
+        "economy": 60,
+        "premiumEconomy": 28,
+        "business": 12,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G26"
+    },
+    {
+      "id": "fl-pbf-cjb-fly91",
+      "flightNumber": "2E-605",
+      "airline": "Fly91",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T06:21:00.000Z",
+      "arrivalTime": "2026-12-29T08:05:00.000Z",
+      "duration": "1h 44m",
+      "stops": 0,
+      "prices": {
+        "economy": 77,
+        "premiumEconomy": 119,
+        "business": 239,
+        "first": 424
+      },
+      "availableSeats": {
+        "economy": 65,
+        "premiumEconomy": 31,
+        "business": 13,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G38"
+    },
+    {
+      "id": "fl-pbf-cjb-flybig",
+      "flightNumber": "S9-562",
+      "airline": "FlyBig",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T06:39:00.000Z",
+      "arrivalTime": "2026-12-29T08:26:00.000Z",
+      "duration": "1h 47m",
+      "stops": 0,
+      "prices": {
+        "economy": 71,
+        "premiumEconomy": 110,
+        "business": 220,
+        "first": 391
+      },
+      "availableSeats": {
+        "economy": 70,
+        "premiumEconomy": 12,
+        "business": 14,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G41"
+    },
+    {
+      "id": "fl-pbf-cjb-shankh-air",
+      "flightNumber": "SK-848",
+      "airline": "Shankh Air",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T06:42:00.000Z",
+      "arrivalTime": "2026-12-29T10:53:00.000Z",
+      "duration": "4h 11m",
+      "stops": 1,
+      "prices": {
+        "economy": 83,
+        "premiumEconomy": 129,
+        "business": 257,
+        "first": 457
+      },
+      "availableSeats": {
+        "economy": 75,
+        "premiumEconomy": 15,
+        "business": 15,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G28"
+    },
+    {
+      "id": "fl-pbf-cjb-singapore-airlines",
+      "flightNumber": "SQ-766",
+      "airline": "Singapore Airlines",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T07:01:00.000Z",
+      "arrivalTime": "2026-12-29T08:54:00.000Z",
+      "duration": "1h 53m",
+      "stops": 0,
+      "prices": {
+        "economy": 89,
+        "premiumEconomy": 138,
+        "business": 276,
+        "first": 490
+      },
+      "availableSeats": {
+        "economy": 80,
+        "premiumEconomy": 18,
+        "business": 16,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G32"
+    },
+    {
+      "id": "fl-pbf-cjb-qatar-airways",
+      "flightNumber": "QR-347",
+      "airline": "Qatar Airways",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T07:04:00.000Z",
+      "arrivalTime": "2026-12-29T09:00:00.000Z",
+      "duration": "1h 56m",
+      "stops": 0,
+      "prices": {
+        "economy": 107,
+        "premiumEconomy": 166,
+        "business": 332,
+        "first": 589
+      },
+      "availableSeats": {
+        "economy": 85,
+        "premiumEconomy": 21,
+        "business": 17,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G14"
+    },
+    {
+      "id": "fl-pbf-cjb-cathay-pacific",
+      "flightNumber": "CX-306",
+      "airline": "Cathay Pacific Airways",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T07:22:00.000Z",
+      "arrivalTime": "2026-12-29T09:21:00.000Z",
+      "duration": "1h 59m",
+      "stops": 0,
+      "prices": {
+        "economy": 113,
+        "premiumEconomy": 175,
+        "business": 350,
+        "first": 622
+      },
+      "availableSeats": {
+        "economy": 90,
+        "premiumEconomy": 24,
+        "business": 18,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G44"
+    },
+    {
+      "id": "fl-pbf-cjb-ana",
+      "flightNumber": "NH-873",
+      "airline": "ANA All Nippon Airways",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T07:25:00.000Z",
+      "arrivalTime": "2026-12-29T09:27:00.000Z",
+      "duration": "2h 02m",
+      "stops": 0,
+      "prices": {
+        "economy": 117,
+        "premiumEconomy": 181,
+        "business": 363,
+        "first": 644
+      },
+      "availableSeats": {
+        "economy": 30,
+        "premiumEconomy": 27,
+        "business": 19,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G42"
+    },
+    {
+      "id": "fl-pbf-cjb-turkish-airlines",
+      "flightNumber": "TK-874",
+      "airline": "Turkish Airlines",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T07:43:00.000Z",
+      "arrivalTime": "2026-12-29T11:44:00.000Z",
+      "duration": "4h 01m",
+      "stops": 1,
+      "prices": {
+        "economy": 70,
+        "premiumEconomy": 109,
+        "business": 217,
+        "first": 385
+      },
+      "availableSeats": {
+        "economy": 35,
+        "premiumEconomy": 30,
+        "business": 20,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G9"
+    },
+    {
+      "id": "fl-pbf-cjb-emirates",
+      "flightNumber": "EK-407",
+      "airline": "Emirates",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T07:46:00.000Z",
+      "arrivalTime": "2026-12-29T09:34:00.000Z",
+      "duration": "1h 48m",
+      "stops": 0,
+      "prices": {
+        "economy": 80,
+        "premiumEconomy": 124,
+        "business": 248,
+        "first": 440
+      },
+      "availableSeats": {
+        "economy": 40,
+        "premiumEconomy": 11,
+        "business": 21,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G33"
+    },
+    {
+      "id": "fl-pbf-cjb-air-france",
+      "flightNumber": "AF-940",
+      "airline": "Air France",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T08:04:00.000Z",
+      "arrivalTime": "2026-12-29T09:55:00.000Z",
+      "duration": "1h 51m",
+      "stops": 0,
+      "prices": {
+        "economy": 80,
+        "premiumEconomy": 124,
+        "business": 248,
+        "first": 440
+      },
+      "availableSeats": {
+        "economy": 45,
+        "premiumEconomy": 14,
+        "business": 6,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G42"
+    },
+    {
+      "id": "fl-pbf-cjb-hainan-airlines",
+      "flightNumber": "HU-696",
+      "airline": "Hainan Airlines",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T08:22:00.000Z",
+      "arrivalTime": "2026-12-29T10:16:00.000Z",
+      "duration": "1h 54m",
+      "stops": 0,
+      "prices": {
+        "economy": 103,
+        "premiumEconomy": 160,
+        "business": 319,
+        "first": 567
+      },
+      "availableSeats": {
+        "economy": 50,
+        "premiumEconomy": 17,
+        "business": 7,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G14"
+    },
+    {
+      "id": "fl-pbf-cjb-japan-airlines",
+      "flightNumber": "JL-244",
+      "airline": "Japan Airlines",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T08:25:00.000Z",
+      "arrivalTime": "2026-12-29T10:22:00.000Z",
+      "duration": "1h 57m",
+      "stops": 0,
+      "prices": {
+        "economy": 98,
+        "premiumEconomy": 152,
+        "business": 304,
+        "first": 539
+      },
+      "availableSeats": {
+        "economy": 55,
+        "premiumEconomy": 20,
+        "business": 8,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G3"
+    },
+    {
+      "id": "fl-pbf-cjb-korean-air",
+      "flightNumber": "KE-550",
+      "airline": "Korean Air",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T08:43:00.000Z",
+      "arrivalTime": "2026-12-29T13:19:00.000Z",
+      "duration": "4h 36m",
+      "stops": 1,
+      "prices": {
+        "economy": 80,
+        "premiumEconomy": 124,
+        "business": 248,
+        "first": 440
+      },
+      "availableSeats": {
+        "economy": 60,
+        "premiumEconomy": 23,
+        "business": 9,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G20"
+    },
+    {
+      "id": "fl-pbf-cjb-eva-air",
+      "flightNumber": "BR-406",
+      "airline": "EVA Air",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T08:47:00.000Z",
+      "arrivalTime": "2026-12-29T10:30:00.000Z",
+      "duration": "1h 43m",
+      "stops": 0,
+      "prices": {
+        "economy": 104,
+        "premiumEconomy": 161,
+        "business": 322,
+        "first": 572
+      },
+      "availableSeats": {
+        "economy": 65,
+        "premiumEconomy": 26,
+        "business": 10,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G27"
+    },
+    {
+      "id": "fl-pbf-cjb-qantas",
+      "flightNumber": "QF-700",
+      "airline": "Qantas Airways",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T09:05:00.000Z",
+      "arrivalTime": "2026-12-29T10:51:00.000Z",
+      "duration": "1h 46m",
+      "stops": 0,
+      "prices": {
+        "economy": 70,
+        "premiumEconomy": 109,
+        "business": 217,
+        "first": 385
+      },
+      "availableSeats": {
+        "economy": 70,
+        "premiumEconomy": 29,
+        "business": 11,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G42"
+    },
+    {
+      "id": "fl-pbf-cjb-starlux-airlines",
+      "flightNumber": "JX-774",
+      "airline": "STARLUX Airlines",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T09:08:00.000Z",
+      "arrivalTime": "2026-12-29T10:57:00.000Z",
+      "duration": "1h 49m",
+      "stops": 0,
+      "prices": {
+        "economy": 81,
+        "premiumEconomy": 126,
+        "business": 251,
+        "first": 446
+      },
+      "availableSeats": {
+        "economy": 75,
+        "premiumEconomy": 10,
+        "business": 12,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G2"
+    },
+    {
+      "id": "fl-pbf-cjb-lufthansa",
+      "flightNumber": "LH-372",
+      "airline": "Lufthansa",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T09:26:00.000Z",
+      "arrivalTime": "2026-12-29T11:18:00.000Z",
+      "duration": "1h 52m",
+      "stops": 0,
+      "prices": {
+        "economy": 121,
+        "premiumEconomy": 188,
+        "business": 375,
+        "first": 666
+      },
+      "availableSeats": {
+        "economy": 80,
+        "premiumEconomy": 13,
+        "business": 13,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G11"
+    },
+    {
+      "id": "fl-pbf-cjb-saudia",
+      "flightNumber": "SV-214",
+      "airline": "Saudia",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T09:29:00.000Z",
+      "arrivalTime": "2026-12-29T13:55:00.000Z",
+      "duration": "4h 26m",
+      "stops": 1,
+      "prices": {
+        "economy": 75,
+        "premiumEconomy": 116,
+        "business": 233,
+        "first": 413
+      },
+      "availableSeats": {
+        "economy": 85,
+        "premiumEconomy": 16,
+        "business": 14,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G24"
+    },
+    {
+      "id": "fl-pbf-cjb-iberia",
+      "flightNumber": "IB-388",
+      "airline": "Iberia",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T09:47:00.000Z",
+      "arrivalTime": "2026-12-29T11:45:00.000Z",
+      "duration": "1h 58m",
+      "stops": 0,
+      "prices": {
+        "economy": 86,
+        "premiumEconomy": 133,
+        "business": 267,
+        "first": 473
+      },
+      "availableSeats": {
+        "economy": 90,
+        "premiumEconomy": 19,
+        "business": 15,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G4"
+    },
+    {
+      "id": "fl-pbf-cjb-air-canada",
+      "flightNumber": "AC-296",
+      "airline": "Air Canada",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T09:50:00.000Z",
+      "arrivalTime": "2026-12-29T11:51:00.000Z",
+      "duration": "2h 01m",
+      "stops": 0,
+      "prices": {
+        "economy": 91,
+        "premiumEconomy": 141,
+        "business": 282,
+        "first": 501
+      },
+      "availableSeats": {
+        "economy": 30,
+        "premiumEconomy": 22,
+        "business": 16,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G18"
+    },
+    {
+      "id": "fl-pbf-cjb-virgin-atlantic",
+      "flightNumber": "VS-420",
+      "airline": "Virgin Atlantic",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T10:08:00.000Z",
+      "arrivalTime": "2026-12-29T11:52:00.000Z",
+      "duration": "1h 44m",
+      "stops": 0,
+      "prices": {
+        "economy": 102,
+        "premiumEconomy": 158,
+        "business": 316,
+        "first": 561
+      },
+      "availableSeats": {
+        "economy": 35,
+        "premiumEconomy": 25,
+        "business": 17,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G8"
+    },
+    {
+      "id": "fl-pbf-cjb-swiss",
+      "flightNumber": "LX-398",
+      "airline": "Swiss International Air Lines",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T10:11:00.000Z",
+      "arrivalTime": "2026-12-29T11:58:00.000Z",
+      "duration": "1h 47m",
+      "stops": 0,
+      "prices": {
+        "economy": 107,
+        "premiumEconomy": 166,
+        "business": 332,
+        "first": 589
+      },
+      "availableSeats": {
+        "economy": 40,
+        "premiumEconomy": 28,
+        "business": 18,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G7"
+    },
+    {
+      "id": "fl-pbf-cjb-thai-airways",
+      "flightNumber": "TG-655",
+      "airline": "Thai Airways",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T10:29:00.000Z",
+      "arrivalTime": "2026-12-29T14:45:00.000Z",
+      "duration": "4h 16m",
+      "stops": 1,
+      "prices": {
+        "economy": 98,
+        "premiumEconomy": 152,
+        "business": 304,
+        "first": 539
+      },
+      "availableSeats": {
+        "economy": 45,
+        "premiumEconomy": 31,
+        "business": 19,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G5"
+    },
+    {
+      "id": "fl-pbf-cjb-united-airlines",
+      "flightNumber": "UA-855",
+      "airline": "United Airlines",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T10:33:00.000Z",
+      "arrivalTime": "2026-12-29T12:26:00.000Z",
+      "duration": "1h 53m",
+      "stops": 0,
+      "prices": {
+        "economy": 83,
+        "premiumEconomy": 129,
+        "business": 257,
+        "first": 457
+      },
+      "availableSeats": {
+        "economy": 50,
+        "premiumEconomy": 12,
+        "business": 20,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G11"
+    },
+    {
+      "id": "fl-pbf-cjb-delta-air-lines",
+      "flightNumber": "DL-414",
+      "airline": "Delta Air Lines",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T10:51:00.000Z",
+      "arrivalTime": "2026-12-29T12:47:00.000Z",
+      "duration": "1h 56m",
+      "stops": 0,
+      "prices": {
+        "economy": 69,
+        "premiumEconomy": 107,
+        "business": 214,
+        "first": 380
+      },
+      "availableSeats": {
+        "economy": 55,
+        "premiumEconomy": 15,
+        "business": 21,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G36"
+    },
+    {
+      "id": "fl-pbf-cjb-american-airlines",
+      "flightNumber": "AA-452",
+      "airline": "American Airlines",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T11:09:00.000Z",
+      "arrivalTime": "2026-12-29T13:08:00.000Z",
+      "duration": "1h 59m",
+      "stops": 0,
+      "prices": {
+        "economy": 74,
+        "premiumEconomy": 115,
+        "business": 229,
+        "first": 407
+      },
+      "availableSeats": {
+        "economy": 60,
+        "premiumEconomy": 18,
+        "business": 6,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G20"
+    },
+    {
+      "id": "fl-pbf-cjb-british-airways",
+      "flightNumber": "BA-887",
+      "airline": "British Airways",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T11:12:00.000Z",
+      "arrivalTime": "2026-12-29T13:14:00.000Z",
+      "duration": "2h 02m",
+      "stops": 0,
+      "prices": {
+        "economy": 106,
+        "premiumEconomy": 164,
+        "business": 329,
+        "first": 583
+      },
+      "availableSeats": {
+        "economy": 65,
+        "premiumEconomy": 21,
+        "business": 7,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G1"
+    },
+    {
+      "id": "fl-pbf-cjb-etihad-airways",
+      "flightNumber": "EY-258",
+      "airline": "Etihad Airways",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T11:30:00.000Z",
+      "arrivalTime": "2026-12-29T15:36:00.000Z",
+      "duration": "4h 06m",
+      "stops": 1,
+      "prices": {
+        "economy": 100,
+        "premiumEconomy": 155,
+        "business": 310,
+        "first": 550
+      },
+      "availableSeats": {
+        "economy": 70,
+        "premiumEconomy": 24,
+        "business": 8,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G18"
+    },
+    {
+      "id": "fl-pbf-cjb-klm",
+      "flightNumber": "KL-559",
+      "airline": "KLM Royal Dutch Airlines",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T11:33:00.000Z",
+      "arrivalTime": "2026-12-29T13:21:00.000Z",
+      "duration": "1h 48m",
+      "stops": 0,
+      "prices": {
+        "economy": 112,
+        "premiumEconomy": 174,
+        "business": 347,
+        "first": 616
+      },
+      "availableSeats": {
+        "economy": 75,
+        "premiumEconomy": 27,
+        "business": 9,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G40"
+    },
+    {
+      "id": "fl-pbf-cjb-malaysia-airlines",
+      "flightNumber": "MH-853",
+      "airline": "Malaysia Airlines",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T11:51:00.000Z",
+      "arrivalTime": "2026-12-29T13:42:00.000Z",
+      "duration": "1h 51m",
+      "stops": 0,
+      "prices": {
+        "economy": 103,
+        "premiumEconomy": 160,
+        "business": 319,
+        "first": 567
+      },
+      "availableSeats": {
+        "economy": 80,
+        "premiumEconomy": 30,
+        "business": 10,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G10"
+    },
+    {
+      "id": "fl-pbf-cjb-garuda-indonesia",
+      "flightNumber": "GA-234",
+      "airline": "Garuda Indonesia",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T11:54:00.000Z",
+      "arrivalTime": "2026-12-29T13:48:00.000Z",
+      "duration": "1h 54m",
+      "stops": 0,
+      "prices": {
+        "economy": 76,
+        "premiumEconomy": 118,
+        "business": 236,
+        "first": 418
+      },
+      "availableSeats": {
+        "economy": 85,
+        "premiumEconomy": 11,
+        "business": 11,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G2"
+    },
+    {
+      "id": "fl-pbf-cjb-asiana-airlines",
+      "flightNumber": "OZ-467",
+      "airline": "Asiana Airlines",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T12:12:00.000Z",
+      "arrivalTime": "2026-12-29T14:09:00.000Z",
+      "duration": "1h 57m",
+      "stops": 0,
+      "prices": {
+        "economy": 121,
+        "premiumEconomy": 188,
+        "business": 375,
+        "first": 666
+      },
+      "availableSeats": {
+        "economy": 90,
+        "premiumEconomy": 14,
+        "business": 12,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G31"
+    },
+    {
+      "id": "fl-pbf-cjb-air-new-zealand",
+      "flightNumber": "NZ-370",
+      "airline": "Air New Zealand",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T12:15:00.000Z",
+      "arrivalTime": "2026-12-29T16:11:00.000Z",
+      "duration": "3h 56m",
+      "stops": 1,
+      "prices": {
+        "economy": 76,
+        "premiumEconomy": 118,
+        "business": 236,
+        "first": 418
+      },
+      "availableSeats": {
+        "economy": 30,
+        "premiumEconomy": 17,
+        "business": 13,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G15"
+    },
+    {
+      "id": "fl-pbf-cjb-bangkok-airways",
+      "flightNumber": "PG-283",
+      "airline": "Bangkok Airways",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T12:34:00.000Z",
+      "arrivalTime": "2026-12-29T14:17:00.000Z",
+      "duration": "1h 43m",
+      "stops": 0,
+      "prices": {
+        "economy": 86,
+        "premiumEconomy": 133,
+        "business": 267,
+        "first": 473
+      },
+      "availableSeats": {
+        "economy": 35,
+        "premiumEconomy": 20,
+        "business": 14,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G24"
+    },
+    {
+      "id": "fl-pbf-cjb-austrian-airlines",
+      "flightNumber": "OS-841",
+      "airline": "Austrian Airlines",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T12:37:00.000Z",
+      "arrivalTime": "2026-12-29T14:23:00.000Z",
+      "duration": "1h 46m",
+      "stops": 0,
+      "prices": {
+        "economy": 91,
+        "premiumEconomy": 141,
+        "business": 282,
+        "first": 501
+      },
+      "availableSeats": {
+        "economy": 40,
+        "premiumEconomy": 23,
+        "business": 15,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G38"
+    },
+    {
+      "id": "fl-pbf-cjb-finnair",
+      "flightNumber": "AY-338",
+      "airline": "Finnair",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T12:55:00.000Z",
+      "arrivalTime": "2026-12-29T14:44:00.000Z",
+      "duration": "1h 49m",
+      "stops": 0,
+      "prices": {
+        "economy": 115,
+        "premiumEconomy": 178,
+        "business": 357,
+        "first": 633
+      },
+      "availableSeats": {
+        "economy": 45,
+        "premiumEconomy": 26,
+        "business": 16,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G26"
+    },
+    {
+      "id": "fl-pbf-cjb-gulf-air",
+      "flightNumber": "GF-415",
+      "airline": "Gulf Air",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T12:58:00.000Z",
+      "arrivalTime": "2026-12-29T14:50:00.000Z",
+      "duration": "1h 52m",
+      "stops": 0,
+      "prices": {
+        "economy": 99,
+        "premiumEconomy": 153,
+        "business": 307,
+        "first": 545
+      },
+      "availableSeats": {
+        "economy": 50,
+        "premiumEconomy": 29,
+        "business": 17,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G34"
+    },
+    {
+      "id": "fl-pbf-cjb-oman-air",
+      "flightNumber": "WY-527",
+      "airline": "Oman Air",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T13:16:00.000Z",
+      "arrivalTime": "2026-12-29T17:47:00.000Z",
+      "duration": "4h 31m",
+      "stops": 1,
+      "prices": {
+        "economy": 104,
+        "premiumEconomy": 161,
+        "business": 322,
+        "first": 572
+      },
+      "availableSeats": {
+        "economy": 55,
+        "premiumEconomy": 10,
+        "business": 18,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G2"
+    },
+    {
+      "id": "fl-pbf-cjb-kuwait-airways",
+      "flightNumber": "KU-254",
+      "airline": "Kuwait Airways",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T13:19:00.000Z",
+      "arrivalTime": "2026-12-29T15:17:00.000Z",
+      "duration": "1h 58m",
+      "stops": 0,
+      "prices": {
+        "economy": 112,
+        "premiumEconomy": 174,
+        "business": 347,
+        "first": 616
+      },
+      "availableSeats": {
+        "economy": 60,
+        "premiumEconomy": 13,
+        "business": 19,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G35"
+    },
+    {
+      "id": "fl-pbf-cjb-jazeera-airways",
+      "flightNumber": "J9-600",
+      "airline": "Jazeera Airways",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T13:37:00.000Z",
+      "arrivalTime": "2026-12-29T15:38:00.000Z",
+      "duration": "2h 01m",
+      "stops": 0,
+      "prices": {
+        "economy": 70,
+        "premiumEconomy": 109,
+        "business": 217,
+        "first": 385
+      },
+      "availableSeats": {
+        "economy": 65,
+        "premiumEconomy": 16,
+        "business": 20,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G12"
+    },
+    {
+      "id": "fl-pbf-cjb-air-arabia",
+      "flightNumber": "G9-849",
+      "airline": "Air Arabia",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T13:55:00.000Z",
+      "arrivalTime": "2026-12-29T15:39:00.000Z",
+      "duration": "1h 44m",
+      "stops": 0,
+      "prices": {
+        "economy": 86,
+        "premiumEconomy": 133,
+        "business": 267,
+        "first": 473
+      },
+      "availableSeats": {
+        "economy": 70,
+        "premiumEconomy": 19,
+        "business": 21,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G22"
+    },
+    {
+      "id": "fl-pbf-cjb-flydubai",
+      "flightNumber": "FZ-733",
+      "airline": "flydubai",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T13:58:00.000Z",
+      "arrivalTime": "2026-12-29T15:45:00.000Z",
+      "duration": "1h 47m",
+      "stops": 0,
+      "prices": {
+        "economy": 77,
+        "premiumEconomy": 119,
+        "business": 239,
+        "first": 424
+      },
+      "availableSeats": {
+        "economy": 75,
+        "premiumEconomy": 22,
+        "business": 6,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G22"
+    },
+    {
+      "id": "fl-pbf-cjb-srilankan-airlines",
+      "flightNumber": "UL-929",
+      "airline": "SriLankan Airlines",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T14:16:00.000Z",
+      "arrivalTime": "2026-12-29T18:37:00.000Z",
+      "duration": "4h 21m",
+      "stops": 1,
+      "prices": {
+        "economy": 79,
+        "premiumEconomy": 122,
+        "business": 245,
+        "first": 435
+      },
+      "availableSeats": {
+        "economy": 80,
+        "premiumEconomy": 25,
+        "business": 7,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G44"
+    },
+    {
+      "id": "fl-pbf-cjb-biman-bangladesh",
+      "flightNumber": "BG-817",
+      "airline": "Biman Bangladesh Airlines",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T14:20:00.000Z",
+      "arrivalTime": "2026-12-29T16:13:00.000Z",
+      "duration": "1h 53m",
+      "stops": 0,
+      "prices": {
+        "economy": 105,
+        "premiumEconomy": 163,
+        "business": 326,
+        "first": 578
+      },
+      "availableSeats": {
+        "economy": 85,
+        "premiumEconomy": 28,
+        "business": 8,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G8"
+    },
+    {
+      "id": "fl-pbf-cjb-maldivian",
+      "flightNumber": "Q2-418",
+      "airline": "Maldivian",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T14:38:00.000Z",
+      "arrivalTime": "2026-12-29T16:34:00.000Z",
+      "duration": "1h 56m",
+      "stops": 0,
+      "prices": {
+        "economy": 113,
+        "premiumEconomy": 175,
+        "business": 350,
+        "first": 622
+      },
+      "availableSeats": {
+        "economy": 90,
+        "premiumEconomy": 31,
+        "business": 9,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G10"
+    },
+    {
+      "id": "fl-pbf-cjb-airasia",
+      "flightNumber": "AK-858",
+      "airline": "AirAsia",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T14:41:00.000Z",
+      "arrivalTime": "2026-12-29T16:40:00.000Z",
+      "duration": "1h 59m",
+      "stops": 0,
+      "prices": {
+        "economy": 110,
+        "premiumEconomy": 171,
+        "business": 341,
+        "first": 605
+      },
+      "availableSeats": {
+        "economy": 30,
+        "premiumEconomy": 12,
+        "business": 10,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G31"
+    },
+    {
+      "id": "fl-pbf-cjb-scoot",
+      "flightNumber": "TR-349",
+      "airline": "Scoot",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T14:59:00.000Z",
+      "arrivalTime": "2026-12-29T17:01:00.000Z",
+      "duration": "2h 02m",
+      "stops": 0,
+      "prices": {
+        "economy": 73,
+        "premiumEconomy": 113,
+        "business": 226,
+        "first": 402
+      },
+      "availableSeats": {
+        "economy": 35,
+        "premiumEconomy": 15,
+        "business": 11,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G43"
+    },
+    {
+      "id": "fl-pbf-cjb-vietjet-air",
+      "flightNumber": "VJ-874",
+      "airline": "VietJet Air",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T15:02:00.000Z",
+      "arrivalTime": "2026-12-29T19:13:00.000Z",
+      "duration": "4h 11m",
+      "stops": 1,
+      "prices": {
+        "economy": 75,
+        "premiumEconomy": 116,
+        "business": 233,
+        "first": 413
+      },
+      "availableSeats": {
+        "economy": 40,
+        "premiumEconomy": 18,
+        "business": 12,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G4"
+    },
+    {
+      "id": "fl-pbf-cjb-vietnam-airlines",
+      "flightNumber": "VN-887",
+      "airline": "Vietnam Airlines",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T15:20:00.000Z",
+      "arrivalTime": "2026-12-29T17:08:00.000Z",
+      "duration": "1h 48m",
+      "stops": 0,
+      "prices": {
+        "economy": 95,
+        "premiumEconomy": 147,
+        "business": 295,
+        "first": 523
+      },
+      "availableSeats": {
+        "economy": 45,
+        "premiumEconomy": 21,
+        "business": 13,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G8"
+    },
+    {
+      "id": "fl-pbf-cjb-philippine-airlines",
+      "flightNumber": "PR-836",
+      "airline": "Philippine Airlines",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T15:23:00.000Z",
+      "arrivalTime": "2026-12-29T17:14:00.000Z",
+      "duration": "1h 51m",
+      "stops": 0,
+      "prices": {
+        "economy": 101,
+        "premiumEconomy": 157,
+        "business": 313,
+        "first": 556
+      },
+      "availableSeats": {
+        "economy": 50,
+        "premiumEconomy": 24,
+        "business": 14,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G23"
+    },
+    {
+      "id": "fl-pbf-cjb-cebu-pacific",
+      "flightNumber": "5J-208",
+      "airline": "Cebu Pacific",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T15:41:00.000Z",
+      "arrivalTime": "2026-12-29T17:35:00.000Z",
+      "duration": "1h 54m",
+      "stops": 0,
+      "prices": {
+        "economy": 100,
+        "premiumEconomy": 155,
+        "business": 310,
+        "first": 550
+      },
+      "availableSeats": {
+        "economy": 55,
+        "premiumEconomy": 27,
+        "business": 15,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G31"
+    },
+    {
+      "id": "fl-pbf-cjb-china-eastern",
+      "flightNumber": "MU-544",
+      "airline": "China Eastern Airlines",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T15:44:00.000Z",
+      "arrivalTime": "2026-12-29T17:41:00.000Z",
+      "duration": "1h 57m",
+      "stops": 0,
+      "prices": {
+        "economy": 93,
+        "premiumEconomy": 144,
+        "business": 288,
+        "first": 512
+      },
+      "availableSeats": {
+        "economy": 60,
+        "premiumEconomy": 30,
+        "business": 16,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G18"
+    },
+    {
+      "id": "fl-pbf-cjb-china-southern",
+      "flightNumber": "CZ-951",
+      "airline": "China Southern Airlines",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T16:02:00.000Z",
+      "arrivalTime": "2026-12-29T20:03:00.000Z",
+      "duration": "4h 01m",
+      "stops": 1,
+      "prices": {
+        "economy": 85,
+        "premiumEconomy": 132,
+        "business": 264,
+        "first": 468
+      },
+      "availableSeats": {
+        "economy": 65,
+        "premiumEconomy": 11,
+        "business": 17,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G1"
+    },
+    {
+      "id": "fl-pbf-cjb-air-china",
+      "flightNumber": "CA-639",
+      "airline": "Air China",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T16:06:00.000Z",
+      "arrivalTime": "2026-12-29T17:49:00.000Z",
+      "duration": "1h 43m",
+      "stops": 0,
+      "prices": {
+        "economy": 112,
+        "premiumEconomy": 174,
+        "business": 347,
+        "first": 616
+      },
+      "availableSeats": {
+        "economy": 70,
+        "premiumEconomy": 14,
+        "business": 18,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G25"
+    },
+    {
+      "id": "fl-pbf-cjb-xiamen-air",
+      "flightNumber": "MF-923",
+      "airline": "Xiamen Air",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T16:24:00.000Z",
+      "arrivalTime": "2026-12-29T18:10:00.000Z",
+      "duration": "1h 46m",
+      "stops": 0,
+      "prices": {
+        "economy": 113,
+        "premiumEconomy": 175,
+        "business": 350,
+        "first": 622
+      },
+      "availableSeats": {
+        "economy": 75,
+        "premiumEconomy": 17,
+        "business": 19,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G5"
+    },
+    {
+      "id": "fl-pbf-cjb-shenzhen-airlines",
+      "flightNumber": "ZH-852",
+      "airline": "Shenzhen Airlines",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T16:42:00.000Z",
+      "arrivalTime": "2026-12-29T18:31:00.000Z",
+      "duration": "1h 49m",
+      "stops": 0,
+      "prices": {
+        "economy": 74,
+        "premiumEconomy": 115,
+        "business": 229,
+        "first": 407
+      },
+      "availableSeats": {
+        "economy": 80,
+        "premiumEconomy": 20,
+        "business": 20,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G15"
+    },
+    {
+      "id": "fl-pbf-cjb-china-airlines",
+      "flightNumber": "CI-253",
+      "airline": "China Airlines",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T16:45:00.000Z",
+      "arrivalTime": "2026-12-29T18:37:00.000Z",
+      "duration": "1h 52m",
+      "stops": 0,
+      "prices": {
+        "economy": 92,
+        "premiumEconomy": 143,
+        "business": 285,
+        "first": 506
+      },
+      "availableSeats": {
+        "economy": 85,
+        "premiumEconomy": 23,
+        "business": 21,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G12"
+    },
+    {
+      "id": "fl-pbf-cjb-hong-kong-airlines",
+      "flightNumber": "HX-941",
+      "airline": "Hong Kong Airlines",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T17:03:00.000Z",
+      "arrivalTime": "2026-12-29T21:39:00.000Z",
+      "duration": "4h 36m",
+      "stops": 1,
+      "prices": {
+        "economy": 68,
+        "premiumEconomy": 105,
+        "business": 211,
+        "first": 374
+      },
+      "availableSeats": {
+        "economy": 90,
+        "premiumEconomy": 26,
+        "business": 6,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G36"
+    },
+    {
+      "id": "fl-pbf-cjb-mahan-air",
+      "flightNumber": "W5-826",
+      "airline": "Mahan Air",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T17:06:00.000Z",
+      "arrivalTime": "2026-12-29T19:04:00.000Z",
+      "duration": "1h 58m",
+      "stops": 0,
+      "prices": {
+        "economy": 89,
+        "premiumEconomy": 138,
+        "business": 276,
+        "first": 490
+      },
+      "availableSeats": {
+        "economy": 30,
+        "premiumEconomy": 29,
+        "business": 7,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G42"
+    },
+    {
+      "id": "fl-pbf-cjb-flynas",
+      "flightNumber": "XY-228",
+      "airline": "Flynas",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T17:24:00.000Z",
+      "arrivalTime": "2026-12-29T19:25:00.000Z",
+      "duration": "2h 01m",
+      "stops": 0,
+      "prices": {
+        "economy": 118,
+        "premiumEconomy": 183,
+        "business": 366,
+        "first": 649
+      },
+      "availableSeats": {
+        "economy": 35,
+        "premiumEconomy": 10,
+        "business": 8,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G35"
+    },
+    {
+      "id": "fl-pbf-cjb-egyptair",
+      "flightNumber": "MS-735",
+      "airline": "Egyptair",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T17:27:00.000Z",
+      "arrivalTime": "2026-12-29T19:11:00.000Z",
+      "duration": "1h 44m",
+      "stops": 0,
+      "prices": {
+        "economy": 102,
+        "premiumEconomy": 158,
+        "business": 316,
+        "first": 561
+      },
+      "availableSeats": {
+        "economy": 40,
+        "premiumEconomy": 13,
+        "business": 9,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G43"
+    },
+    {
+      "id": "fl-pbf-cjb-ethiopian-airlines",
+      "flightNumber": "ET-240",
+      "airline": "Ethiopian Airlines",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T17:45:00.000Z",
+      "arrivalTime": "2026-12-29T19:32:00.000Z",
+      "duration": "1h 47m",
+      "stops": 0,
+      "prices": {
+        "economy": 104,
+        "premiumEconomy": 161,
+        "business": 322,
+        "first": 572
+      },
+      "availableSeats": {
+        "economy": 45,
+        "premiumEconomy": 16,
+        "business": 10,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G39"
+    },
+    {
+      "id": "fl-pbf-cjb-kenya-airways",
+      "flightNumber": "KQ-731",
+      "airline": "Kenya Airways",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T17:48:00.000Z",
+      "arrivalTime": "2026-12-29T22:14:00.000Z",
+      "duration": "4h 26m",
+      "stops": 1,
+      "prices": {
+        "economy": 68,
+        "premiumEconomy": 105,
+        "business": 211,
+        "first": 374
+      },
+      "availableSeats": {
+        "economy": 50,
+        "premiumEconomy": 19,
+        "business": 11,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G31"
+    },
+    {
+      "id": "fl-pbf-cjb-south-african-airways",
+      "flightNumber": "SA-333",
+      "airline": "South African Airways",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T18:07:00.000Z",
+      "arrivalTime": "2026-12-29T20:00:00.000Z",
+      "duration": "1h 53m",
+      "stops": 0,
+      "prices": {
+        "economy": 121,
+        "premiumEconomy": 188,
+        "business": 375,
+        "first": 666
+      },
+      "availableSeats": {
+        "economy": 55,
+        "premiumEconomy": 22,
+        "business": 12,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G44"
+    },
+    {
+      "id": "fl-pbf-cjb-royal-air-maroc",
+      "flightNumber": "AT-888",
+      "airline": "Royal Moroccan Airlines",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T18:10:00.000Z",
+      "arrivalTime": "2026-12-29T20:06:00.000Z",
+      "duration": "1h 56m",
+      "stops": 0,
+      "prices": {
+        "economy": 98,
+        "premiumEconomy": 152,
+        "business": 304,
+        "first": 539
+      },
+      "availableSeats": {
+        "economy": 60,
+        "premiumEconomy": 25,
+        "business": 13,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G40"
+    },
+    {
+      "id": "fl-pbf-cjb-air-mauritius",
+      "flightNumber": "MK-888",
+      "airline": "Air Mauritius",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T18:28:00.000Z",
+      "arrivalTime": "2026-12-29T20:27:00.000Z",
+      "duration": "1h 59m",
+      "stops": 0,
+      "prices": {
+        "economy": 105,
+        "premiumEconomy": 163,
+        "business": 326,
+        "first": 578
+      },
+      "availableSeats": {
+        "economy": 65,
+        "premiumEconomy": 28,
+        "business": 14,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G41"
+    },
+    {
+      "id": "fl-pbf-cjb-brussels-airlines",
+      "flightNumber": "SN-236",
+      "airline": "Brussels Airlines",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T18:31:00.000Z",
+      "arrivalTime": "2026-12-29T20:33:00.000Z",
+      "duration": "2h 02m",
+      "stops": 0,
+      "prices": {
+        "economy": 110,
+        "premiumEconomy": 171,
+        "business": 341,
+        "first": 605
+      },
+      "availableSeats": {
+        "economy": 70,
+        "premiumEconomy": 31,
+        "business": 15,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G40"
+    },
+    {
+      "id": "fl-pbf-cjb-sas",
+      "flightNumber": "SK-753",
+      "airline": "Scandinavian Airlines (SAS)",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T18:49:00.000Z",
+      "arrivalTime": "2026-12-29T23:05:00.000Z",
+      "duration": "4h 16m",
+      "stops": 1,
+      "prices": {
+        "economy": 92,
+        "premiumEconomy": 143,
+        "business": 285,
+        "first": 506
+      },
+      "availableSeats": {
+        "economy": 75,
+        "premiumEconomy": 12,
+        "business": 16,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G28"
+    },
+    {
+      "id": "fl-pbf-cjb-tap-portugal",
+      "flightNumber": "TP-487",
+      "airline": "TAP Air Portugal",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T18:52:00.000Z",
+      "arrivalTime": "2026-12-29T20:40:00.000Z",
+      "duration": "1h 48m",
+      "stops": 0,
+      "prices": {
+        "economy": 70,
+        "premiumEconomy": 109,
+        "business": 217,
+        "first": 385
+      },
+      "availableSeats": {
+        "economy": 80,
+        "premiumEconomy": 15,
+        "business": 17,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G13"
+    },
+    {
+      "id": "fl-pbf-cjb-lot-polish",
+      "flightNumber": "LO-493",
+      "airline": "LOT Polish Airlines",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T19:10:00.000Z",
+      "arrivalTime": "2026-12-29T21:01:00.000Z",
+      "duration": "1h 51m",
+      "stops": 0,
+      "prices": {
+        "economy": 118,
+        "premiumEconomy": 183,
+        "business": 366,
+        "first": 649
+      },
+      "availableSeats": {
+        "economy": 85,
+        "premiumEconomy": 18,
+        "business": 18,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G45"
+    },
+    {
+      "id": "fl-pbf-cjb-aer-lingus",
+      "flightNumber": "EI-710",
+      "airline": "Aer Lingus",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T19:28:00.000Z",
+      "arrivalTime": "2026-12-29T21:22:00.000Z",
+      "duration": "1h 54m",
+      "stops": 0,
+      "prices": {
+        "economy": 77,
+        "premiumEconomy": 119,
+        "business": 239,
+        "first": 424
+      },
+      "availableSeats": {
+        "economy": 90,
+        "premiumEconomy": 21,
+        "business": 19,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G23"
+    },
+    {
+      "id": "fl-pbf-cjb-ryanair",
+      "flightNumber": "FR-934",
+      "airline": "Ryanair",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T19:31:00.000Z",
+      "arrivalTime": "2026-12-29T21:28:00.000Z",
+      "duration": "1h 57m",
+      "stops": 0,
+      "prices": {
+        "economy": 68,
+        "premiumEconomy": 105,
+        "business": 211,
+        "first": 374
+      },
+      "availableSeats": {
+        "economy": 30,
+        "premiumEconomy": 24,
+        "business": 20,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G23"
+    },
+    {
+      "id": "fl-pbf-cjb-easyjet",
+      "flightNumber": "U2-230",
+      "airline": "EasyJet",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T19:49:00.000Z",
+      "arrivalTime": "2026-12-29T23:55:00.000Z",
+      "duration": "4h 06m",
+      "stops": 1,
+      "prices": {
+        "economy": 80,
+        "premiumEconomy": 124,
+        "business": 248,
+        "first": 440
+      },
+      "availableSeats": {
+        "economy": 35,
+        "premiumEconomy": 27,
+        "business": 21,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G40"
+    },
+    {
+      "id": "fl-pbf-cjb-wizz-air",
+      "flightNumber": "W6-512",
+      "airline": "Wizz Air",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T19:53:00.000Z",
+      "arrivalTime": "2026-12-29T21:36:00.000Z",
+      "duration": "1h 43m",
+      "stops": 0,
+      "prices": {
+        "economy": 100,
+        "premiumEconomy": 155,
+        "business": 310,
+        "first": 550
+      },
+      "availableSeats": {
+        "economy": 40,
+        "premiumEconomy": 30,
+        "business": 6,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G43"
+    },
+    {
+      "id": "fl-pbf-cjb-condor",
+      "flightNumber": "DE-685",
+      "airline": "Condor",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T20:11:00.000Z",
+      "arrivalTime": "2026-12-29T21:57:00.000Z",
+      "duration": "1h 46m",
+      "stops": 0,
+      "prices": {
+        "economy": 90,
+        "premiumEconomy": 140,
+        "business": 279,
+        "first": 495
+      },
+      "availableSeats": {
+        "economy": 45,
+        "premiumEconomy": 11,
+        "business": 7,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G27"
+    },
+    {
+      "id": "fl-pbf-cjb-ita-airways",
+      "flightNumber": "AZ-950",
+      "airline": "ITA Airways",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T20:14:00.000Z",
+      "arrivalTime": "2026-12-29T22:03:00.000Z",
+      "duration": "1h 49m",
+      "stops": 0,
+      "prices": {
+        "economy": 102,
+        "premiumEconomy": 158,
+        "business": 316,
+        "first": 561
+      },
+      "availableSeats": {
+        "economy": 50,
+        "premiumEconomy": 14,
+        "business": 8,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G18"
+    },
+    {
+      "id": "fl-pbf-cjb-air-baltic",
+      "flightNumber": "BT-432",
+      "airline": "Air Baltic",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T20:32:00.000Z",
+      "arrivalTime": "2026-12-29T22:24:00.000Z",
+      "duration": "1h 52m",
+      "stops": 0,
+      "prices": {
+        "economy": 121,
+        "premiumEconomy": 188,
+        "business": 375,
+        "first": 666
+      },
+      "availableSeats": {
+        "economy": 55,
+        "premiumEconomy": 17,
+        "business": 9,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G16"
+    },
+    {
+      "id": "fl-pbf-cjb-icelandair",
+      "flightNumber": "FI-667",
+      "airline": "Icelandair",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T20:35:00.000Z",
+      "arrivalTime": "2026-12-30T00:31:00.000Z",
+      "duration": "3h 56m",
+      "stops": 1,
+      "prices": {
+        "economy": 99,
+        "premiumEconomy": 153,
+        "business": 307,
+        "first": 545
+      },
+      "availableSeats": {
+        "economy": 60,
+        "premiumEconomy": 20,
+        "business": 10,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G17"
+    },
+    {
+      "id": "fl-pbf-cjb-southwest-airlines",
+      "flightNumber": "WN-676",
+      "airline": "Southwest Airlines",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T20:53:00.000Z",
+      "arrivalTime": "2026-12-29T22:51:00.000Z",
+      "duration": "1h 58m",
+      "stops": 0,
+      "prices": {
+        "economy": 74,
+        "premiumEconomy": 115,
+        "business": 229,
+        "first": 407
+      },
+      "availableSeats": {
+        "economy": 65,
+        "premiumEconomy": 23,
+        "business": 11,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G27"
+    },
+    {
+      "id": "fl-pbf-cjb-alaska-airlines",
+      "flightNumber": "AS-842",
+      "airline": "Alaska Airlines",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T20:56:00.000Z",
+      "arrivalTime": "2026-12-29T22:57:00.000Z",
+      "duration": "2h 01m",
+      "stops": 0,
+      "prices": {
+        "economy": 87,
+        "premiumEconomy": 135,
+        "business": 270,
+        "first": 479
+      },
+      "availableSeats": {
+        "economy": 70,
+        "premiumEconomy": 26,
+        "business": 12,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G4"
+    },
+    {
+      "id": "fl-pbf-cjb-jetblue",
+      "flightNumber": "B6-525",
+      "airline": "JetBlue Airways",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T21:14:00.000Z",
+      "arrivalTime": "2026-12-29T22:58:00.000Z",
+      "duration": "1h 44m",
+      "stops": 0,
+      "prices": {
+        "economy": 77,
+        "premiumEconomy": 119,
+        "business": 239,
+        "first": 424
+      },
+      "availableSeats": {
+        "economy": 75,
+        "premiumEconomy": 29,
+        "business": 13,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G18"
+    },
+    {
+      "id": "fl-pbf-cjb-spirit-airlines",
+      "flightNumber": "NK-274",
+      "airline": "Spirit Airlines",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T21:17:00.000Z",
+      "arrivalTime": "2026-12-29T23:04:00.000Z",
+      "duration": "1h 47m",
+      "stops": 0,
+      "prices": {
+        "economy": 103,
+        "premiumEconomy": 160,
+        "business": 319,
+        "first": 567
+      },
+      "availableSeats": {
+        "economy": 80,
+        "premiumEconomy": 10,
+        "business": 14,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G23"
+    },
+    {
+      "id": "fl-pbf-cjb-frontier-airlines",
+      "flightNumber": "F9-211",
+      "airline": "Frontier Airlines",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T21:35:00.000Z",
+      "arrivalTime": "2026-12-30T02:06:00.000Z",
+      "duration": "4h 31m",
+      "stops": 1,
+      "prices": {
+        "economy": 94,
+        "premiumEconomy": 146,
+        "business": 291,
+        "first": 517
+      },
+      "availableSeats": {
+        "economy": 85,
+        "premiumEconomy": 13,
+        "business": 15,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G6"
+    },
+    {
+      "id": "fl-pbf-cjb-hawaiian-airlines",
+      "flightNumber": "HA-288",
+      "airline": "Hawaiian Airlines",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T21:39:00.000Z",
+      "arrivalTime": "2026-12-29T23:32:00.000Z",
+      "duration": "1h 53m",
+      "stops": 0,
+      "prices": {
+        "economy": 121,
+        "premiumEconomy": 188,
+        "business": 375,
+        "first": 666
+      },
+      "availableSeats": {
+        "economy": 90,
+        "premiumEconomy": 16,
+        "business": 16,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G29"
+    },
+    {
+      "id": "fl-pbf-cjb-air-canada-rouge",
+      "flightNumber": "RV-869",
+      "airline": "Air Canada Rouge",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T21:57:00.000Z",
+      "arrivalTime": "2026-12-29T23:53:00.000Z",
+      "duration": "1h 56m",
+      "stops": 0,
+      "prices": {
+        "economy": 109,
+        "premiumEconomy": 169,
+        "business": 338,
+        "first": 600
+      },
+      "availableSeats": {
+        "economy": 30,
+        "premiumEconomy": 19,
+        "business": 17,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G41"
+    },
+    {
+      "id": "fl-pbf-cjb-westjet",
+      "flightNumber": "WS-282",
+      "airline": "WestJet",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T22:15:00.000Z",
+      "arrivalTime": "2026-12-30T00:14:00.000Z",
+      "duration": "1h 59m",
+      "stops": 0,
+      "prices": {
+        "economy": 109,
+        "premiumEconomy": 169,
+        "business": 338,
+        "first": 600
+      },
+      "availableSeats": {
+        "economy": 35,
+        "premiumEconomy": 22,
+        "business": 18,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G35"
+    },
+    {
+      "id": "fl-pbf-cjb-latam-airlines",
+      "flightNumber": "LA-812",
+      "airline": "LATAM Airlines",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T22:18:00.000Z",
+      "arrivalTime": "2026-12-30T00:20:00.000Z",
+      "duration": "2h 02m",
+      "stops": 0,
+      "prices": {
+        "economy": 71,
+        "premiumEconomy": 110,
+        "business": 220,
+        "first": 391
+      },
+      "availableSeats": {
+        "economy": 40,
+        "premiumEconomy": 25,
+        "business": 19,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G16"
+    },
+    {
+      "id": "fl-pbf-cjb-avianca",
+      "flightNumber": "AV-525",
+      "airline": "Avianca",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T22:36:00.000Z",
+      "arrivalTime": "2026-12-30T02:57:00.000Z",
+      "duration": "4h 21m",
+      "stops": 1,
+      "prices": {
+        "economy": 71,
+        "premiumEconomy": 110,
+        "business": 220,
+        "first": 391
+      },
+      "availableSeats": {
+        "economy": 45,
+        "premiumEconomy": 28,
+        "business": 20,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G20"
+    },
+    {
+      "id": "fl-pbf-cjb-copa-airlines",
+      "flightNumber": "CM-264",
+      "airline": "Copa Airlines",
+      "aircraft": "ATR 72-600",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T22:39:00.000Z",
+      "arrivalTime": "2026-12-30T00:27:00.000Z",
+      "duration": "1h 48m",
+      "stops": 0,
+      "prices": {
+        "economy": 97,
+        "premiumEconomy": 150,
+        "business": 301,
+        "first": 534
+      },
+      "availableSeats": {
+        "economy": 50,
+        "premiumEconomy": 31,
+        "business": 21,
+        "first": 7
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G30"
+    },
+    {
+      "id": "fl-pbf-cjb-aeromexico",
+      "flightNumber": "AM-318",
+      "airline": "Aeromexico",
+      "aircraft": "Airbus A321neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T22:57:00.000Z",
+      "arrivalTime": "2026-12-30T00:48:00.000Z",
+      "duration": "1h 51m",
+      "stops": 0,
+      "prices": {
+        "economy": 108,
+        "premiumEconomy": 167,
+        "business": 335,
+        "first": 594
+      },
+      "availableSeats": {
+        "economy": 55,
+        "premiumEconomy": 12,
+        "business": 6,
+        "first": 2
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G5"
+    },
+    {
+      "id": "fl-pbf-cjb-volaris",
+      "flightNumber": "Y4-243",
+      "airline": "Volaris",
+      "aircraft": "Boeing 737 MAX 8",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T23:00:00.000Z",
+      "arrivalTime": "2026-12-30T00:54:00.000Z",
+      "duration": "1h 54m",
+      "stops": 0,
+      "prices": {
+        "economy": 100,
+        "premiumEconomy": 155,
+        "business": 310,
+        "first": 550
+      },
+      "availableSeats": {
+        "economy": 60,
+        "premiumEconomy": 15,
+        "business": 7,
+        "first": 3
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G36"
+    },
+    {
+      "id": "fl-pbf-cjb-fiji-airways",
+      "flightNumber": "FJ-237",
+      "airline": "Fiji Airways",
+      "aircraft": "Airbus A320neo",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T23:18:00.000Z",
+      "arrivalTime": "2026-12-30T01:15:00.000Z",
+      "duration": "1h 57m",
+      "stops": 0,
+      "prices": {
+        "economy": 101,
+        "premiumEconomy": 157,
+        "business": 313,
+        "first": 556
+      },
+      "availableSeats": {
+        "economy": 65,
+        "premiumEconomy": 18,
+        "business": 8,
+        "first": 4
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G31"
+    },
+    {
+      "id": "fl-pbf-cjb-air-astana",
+      "flightNumber": "KC-598",
+      "airline": "Air Astana",
+      "aircraft": "Boeing 737-800",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T23:21:00.000Z",
+      "arrivalTime": "2026-12-30T03:32:00.000Z",
+      "duration": "4h 11m",
+      "stops": 1,
+      "prices": {
+        "economy": 105,
+        "premiumEconomy": 163,
+        "business": 326,
+        "first": 578
+      },
+      "availableSeats": {
+        "economy": 70,
+        "premiumEconomy": 21,
+        "business": 9,
+        "first": 5
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G43"
+    },
+    {
+      "id": "fl-pbf-cjb-aerowings",
+      "flightNumber": "AW-507",
+      "airline": "AeroWings",
+      "aircraft": "Embraer E195-E2",
+      "origin": {
+        "code": "PBF",
+        "city": "Bilaspur",
+        "name": "Bilaspur Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "destination": {
+        "code": "CJB",
+        "city": "Coimbatore",
+        "name": "Coimbatore International Airport",
+        "country": "India",
+        "category": "domestic",
+        "terminal": "1"
+      },
+      "departureTime": "2026-12-29T23:40:00.000Z",
+      "arrivalTime": "2026-12-30T01:23:00.000Z",
+      "duration": "1h 43m",
+      "stops": 0,
+      "prices": {
+        "economy": 70,
+        "premiumEconomy": 109,
+        "business": 217,
+        "first": 385
+      },
+      "availableSeats": {
+        "economy": 75,
+        "premiumEconomy": 24,
+        "business": 10,
+        "first": 6
+      },
+      "status": "SCHEDULED",
+      "gate": "T1-G43"
     }
   ],
   "emailLogs": [
+    {
+      "to": "delivered@resend.dev",
+      "subject": "[Resend Test] AeroWings Verification Code: 150622 [Booking Payment & Passenger Verification]",
+      "type": "OTP",
+      "status": "SENT",
+      "resendId": "01a2b711-fc3b-704d-bf97-28e19d306370",
+      "id": "eml_51wguydr",
+      "timestamp": "2026-12-27T10:35:39.098Z"
+    },
+    {
+      "to": "blocked-test@example.com",
+      "subject": "AeroWings Verification Code: 748165 [Account Registration Verification]",
+      "type": "OTP",
+      "status": "FAILED",
+      "errorMessage": "[HTTP 422] Invalid `to` field. Please use our testing email address instead of domains like `example.com`. See our documentation for more information.",
+      "id": "eml_0rp020ez",
+      "timestamp": "2026-12-27T10:35:38.660Z"
+    },
+    {
+      "to": "newcustomer@example.com",
+      "subject": "AeroWings Verification Code: 293304 [Account Registration Verification]",
+      "type": "OTP",
+      "status": "FAILED",
+      "errorMessage": "[HTTP 422] Invalid `to` field. Please use our testing email address instead of domains like `example.com`. See our documentation for more information.",
+      "id": "eml_fb2zkkq5",
+      "timestamp": "2026-12-27T09:36:29.969Z"
+    },
+    {
+      "to": "delivered@resend.dev",
+      "subject": "[Resend Test] AeroWings Verification Code: 207643 [Account Registration Verification]",
+      "type": "OTP",
+      "status": "SENT",
+      "resendId": "01a2b6d8-f107-7dbc-8c25-5829e571251c",
+      "id": "eml_ntp1y2aq",
+      "timestamp": "2026-12-27T09:33:20.679Z"
+    },
+    {
+      "to": "testotp@example.com",
+      "subject": "AeroWings Verification Code: 681639 [Account Registration Verification]",
+      "type": "OTP",
+      "status": "FAILED",
+      "errorMessage": "[HTTP 422] Invalid `to` field. Please use our testing email address instead of domains like `example.com`. See our documentation for more information.",
+      "id": "eml_xbpmeezf",
+      "timestamp": "2026-12-27T09:33:12.253Z"
+    },
     {
       "to": "delivered@resend.dev",
       "subject": "AeroWings Verification Code: 527680 [Account Registration Verification]",

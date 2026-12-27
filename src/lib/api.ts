@@ -116,6 +116,11 @@ export async function createBooking(payload: {
   otpCode: string;
   userId?: string;
   idempotencyKey?: string;
+  displayCurrency?: {
+    code: string;
+    symbol?: string;
+    rateFromUSD?: number;
+  };
 }): Promise<{ success: boolean; booking: Booking }> {
   let effectiveUserId = payload.userId;
   if (!effectiveUserId) {
@@ -151,10 +156,11 @@ export async function createBooking(payload: {
   return data;
 }
 
-export async function fetchMyBookings(email?: string, pnr?: string): Promise<Booking[]> {
+export async function fetchMyBookings(email?: string, pnr?: string, showAll = false): Promise<Booking[]> {
   const url = new URL(`${BASE_URL}/bookings/my`, window.location.origin);
-  if (email) url.searchParams.set('email', email.trim().toLowerCase());
-  if (pnr) url.searchParams.set('pnr', pnr.trim().toUpperCase());
+  if (email?.trim()) url.searchParams.set('email', email.trim().toLowerCase());
+  if (pnr?.trim()) url.searchParams.set('pnr', pnr.trim().toUpperCase());
+  if (showAll) url.searchParams.set('scope', 'all');
 
   let effectiveUserId: string | undefined;
   try {
@@ -167,15 +173,18 @@ export async function fetchMyBookings(email?: string, pnr?: string): Promise<Boo
   }
 
   const headers: Record<string, string> = {};
-  if (effectiveUserId) {
+  if (effectiveUserId && !showAll) {
     headers['x-user-id'] = effectiveUserId;
     headers['Authorization'] = `Bearer ${effectiveUserId}`;
-    url.searchParams.set('userId', effectiveUserId);
+    if (!pnr?.trim() && !email?.trim()) {
+      url.searchParams.set('userId', effectiveUserId);
+    }
   }
 
   const res = await fetch(url.toString(), { headers });
-  if (!res.ok) throw new Error('Failed to retrieve bookings');
-  return res.json();
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error || 'Failed to retrieve bookings');
+  return Array.isArray(data) ? data : [];
 }
 
 export async function verifyTicketToken(tokenOrPnr: string) {
@@ -206,9 +215,11 @@ export async function cancelBooking(id: string, reason?: string): Promise<{ succ
   return data;
 }
 
-export async function resendBookingEmail(id: string) {
+export async function resendBookingEmail(id: string, currencyCode?: string) {
   const res = await fetch(`${BASE_URL}/bookings/${id}/resend-email`, {
     method: 'POST',
+    headers: currencyCode ? { 'Content-Type': 'application/json' } : undefined,
+    body: currencyCode ? JSON.stringify({ currencyCode }) : undefined,
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Failed to dispatch email');

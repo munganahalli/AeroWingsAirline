@@ -1,7 +1,9 @@
 import fs from 'fs';
 import dotenv from 'dotenv';
+import QRCode from 'qrcode';
 import type { Booking, EmailLog } from './types.ts';
 import { emailLogsStore, saveStoreToDisk } from './db.ts';
+import { buildTicketQrPayload } from './qrPayload.ts';
 
 export interface SendEmailResult {
   success: boolean;
@@ -216,13 +218,14 @@ export async function sendOtpEmail(
         errorMessage: `[HTTP ${response.status}] ${rawError}`,
       });
 
+      // When Resend is configured, never expose the OTP code in the API response or bypass email verification.
       return {
         success: false,
         status: 'FAILED',
         error: userFriendlyMessage,
         isDomainRestriction: isRestriction,
         guidance: isRestriction
-          ? 'Resend Sandbox Restriction: Default sender (onboarding@resend.dev) can only deliver to your verified Resend account owner email or delivered@resend.dev. To send to any customer email, verify your domain in Resend and update RESEND_FROM_EMAIL.'
+          ? 'Resend Sandbox Restriction: Default sender (onboarding@resend.dev) can only deliver to your verified Resend account owner email or delivered@resend.dev. Verify a custom domain in Resend and set RESEND_FROM_EMAIL so every customer receives their real OTP email.'
           : undefined,
       };
     }
@@ -243,16 +246,51 @@ export async function sendOtpEmail(
   }
 }
 
+function formatCurrencyForEmail(usdAmount: number, currencyCode: string, exchangeRate: number): string {
+  const code = (currencyCode || 'USD').toUpperCase();
+  const rate = Number.isFinite(exchangeRate) && exchangeRate > 0 ? exchangeRate : 1;
+  const converted = (Number(usdAmount) || 0) * rate;
+  const symbolMap: Record<string, string> = {
+    USD: '$',
+    INR: '₹',
+    EUR: '€',
+    GBP: '£',
+    AED: 'AED ',
+    CAD: 'CA$',
+    SGD: 'S$',
+  };
+  const prefix = symbolMap[code] ?? `${code} `;
+  const decimals = code === 'INR' || code === 'JPY' ? 0 : 2;
+  const locale = code === 'INR' ? 'en-IN' : 'en-US';
+  return `${prefix}${converted.toLocaleString(locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })} ${code}`;
+}
+
 export function renderBookingConfirmationEmailHtml(
   booking: Booking,
-  appBaseUrl?: string
+  appBaseUrl?: string,
+  qrSrcOverride?: string
 ): { subject: string; html: string } {
-  const passengerNames = booking.passengers
-    .map((p) => `${p.title} ${p.firstName} ${p.lastName} (${p.seatNumber ? `Seat ${p.seatNumber}` : 'Standard Seat'})`)
-    .join(', ');
+  const passengerRows = booking.passengers
+    .map(
+      (p, idx) => `
+        <tr>
+          <td style="padding: 6px 0; color: #0f172a; font-weight: 600;">${idx + 1}. ${p.title} ${p.firstName} ${p.lastName}</td>
+          <td style="padding: 6px 0; color: #475569; text-align: right;">Seat <strong>${p.seatNumber || 'Standard'}</strong>${p.nationality ? ` &bull; ${p.nationality}` : ''}${p.passportNumber ? ` &bull; ID: ${p.passportNumber}` : ''}</td>
+        </tr>`
+    )
+    .join('');
 
-  const baseUrl = appBaseUrl || process.env.APP_URL || 'http://localhost:3000';
-  const verificationLink = `${baseUrl}/booking/verify/${booking.verificationToken}`;
+  const currCode = (booking.originalCurrency || booking.fareBreakdown?.currency || 'USD').toUpperCase();
+  const fxRate = booking.exchangeRate && booking.exchangeRate > 0 ? booking.exchangeRate : 1;
+  const fmt = (usd: number) => formatCurrencyForEmail(usd, currCode, fxRate);
+
+  const baseUrl = (appBaseUrl || process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const qrImageSrc =
+    qrSrcOverride ||
+    `${baseUrl}/api/bookings/qr/${encodeURIComponent(booking.verificationToken)}.png?currency=${encodeURIComponent(currCode)}`;
 
   const subject = `Confirmed: AeroWings Flight Booking #${booking.pnr} - ${booking.flight.origin.code} to ${booking.flight.destination.code}`;
 
@@ -304,37 +342,79 @@ export function renderBookingConfirmationEmailHtml(
           </tr>
         </table>
 
-        <h3 style="margin: 0 0 12px; font-size: 15px; color: #0f172a; font-weight: 700; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">Passenger Manifest</h3>
-        <p style="margin: 0 0 20px; font-size: 13px; color: #334155; line-height: 1.6;">${passengerNames}</p>
+        <h3 style="margin: 0 0 12px; font-size: 15px; color: #0f172a; font-weight: 700; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">Registered Person &amp; Contact Details</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px;">
+          ${booking.customerName ? `
+          <tr>
+            <td style="padding: 5px 0; color: #64748b; width: 35%;">Account Holder</td>
+            <td style="padding: 5px 0; color: #0f172a; font-weight: 600;">${booking.customerName}</td>
+          </tr>` : ''}
+          <tr>
+            <td style="padding: 5px 0; color: #64748b; width: 35%;">Registered Email ID</td>
+            <td style="padding: 5px 0; color: #0284c7; font-weight: 600;">${booking.contactEmail}</td>
+          </tr>
+          <tr>
+            <td style="padding: 5px 0; color: #64748b;">Phone Number</td>
+            <td style="padding: 5px 0; color: #0f172a; font-weight: 600;">${booking.contactPhone || 'Not Provided'}</td>
+          </tr>
+        </table>
 
-        <h3 style="margin: 0 0 12px; font-size: 15px; color: #0f172a; font-weight: 700; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">Fare Breakdown</h3>
+        <h3 style="margin: 0 0 10px; font-size: 15px; color: #0f172a; font-weight: 700; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">Passenger Manifest</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px;">
+          ${passengerRows}
+        </table>
+
+        <h3 style="margin: 0 0 12px; font-size: 15px; color: #0f172a; font-weight: 700; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">Fare Breakdown (${currCode})</h3>
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px;">
           <tr>
             <td style="padding: 4px 0; color: #64748b;">Base Airfare</td>
-            <td style="padding: 4px 0; color: #0f172a; text-align: right; font-mono: true;">$${booking.fareBreakdown.baseFare.toFixed(2)} USD</td>
+            <td style="padding: 4px 0; color: #0f172a; text-align: right; font-family: monospace;">${fmt(booking.fareBreakdown.baseFare)}</td>
           </tr>
           <tr>
-            <td style="padding: 4px 0; color: #64748b;">Airport Taxes & Security Fees</td>
-            <td style="padding: 4px 0; color: #0f172a; text-align: right; font-mono: true;">$${booking.fareBreakdown.taxesAndFees.toFixed(2)} USD</td>
+            <td style="padding: 4px 0; color: #64748b;">Airport Taxes &amp; Security Fees</td>
+            <td style="padding: 4px 0; color: #0f172a; text-align: right; font-family: monospace;">${fmt(booking.fareBreakdown.taxesAndFees)}</td>
           </tr>
           ${booking.fareBreakdown.seatSelectionFee > 0 ? `
           <tr>
             <td style="padding: 4px 0; color: #64748b;">Seat Selection Fee</td>
-            <td style="padding: 4px 0; color: #0f172a; text-align: right; font-mono: true;">$${booking.fareBreakdown.seatSelectionFee.toFixed(2)} USD</td>
+            <td style="padding: 4px 0; color: #0f172a; text-align: right; font-family: monospace;">${fmt(booking.fareBreakdown.seatSelectionFee)}</td>
+          </tr>` : ''}
+          ${booking.fareBreakdown.baggageFee && booking.fareBreakdown.baggageFee > 0 ? `
+          <tr>
+            <td style="padding: 4px 0; color: #64748b;">Extra Baggage Fee</td>
+            <td style="padding: 4px 0; color: #0f172a; text-align: right; font-family: monospace;">${fmt(booking.fareBreakdown.baggageFee)}</td>
           </tr>` : ''}
           <tr style="border-top: 1px solid #cbd5e1; font-size: 14px; font-weight: 700;">
-            <td style="padding: 10px 0; color: #002b49;">Total Paid (${booking.paymentMethod})</td>
-            <td style="padding: 10px 0; color: #002b49; text-align: right;">$${booking.fareBreakdown.totalAmount.toFixed(2)} USD</td>
+            <td style="padding: 10px 0; color: #002b49;">Total Fare (${currCode})</td>
+            <td style="padding: 10px 0; color: #002b49; text-align: right; font-family: monospace;">${fmt(booking.fareBreakdown.totalAmount)}</td>
           </tr>
+          ${currCode !== 'USD' ? `
+          <tr>
+            <td colspan="2" style="padding: 2px 0 0; color: #64748b; text-align: right; font-size: 11px;">
+              Base USD Equivalent: $${booking.fareBreakdown.totalAmount.toFixed(2)} USD (1 USD = ${fxRate} ${currCode})
+            </td>
+          </tr>` : ''}
         </table>
 
-        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; text-align: center; margin-top: 24px;">
-          <p style="margin: 0 0 8px; font-size: 13px; color: #334155; font-weight: 600;">Verifiable Electronic Flight Ticket Link</p>
-          <a href="${verificationLink}" style="display: inline-block; padding: 10px 20px; background: #002b49; color: #ffffff; text-decoration: none; border-radius: 6px; font-size: 12px; font-weight: bold;">
-            View & Verify Official Ticket Online
-          </a>
-          <p style="margin: 8px 0 0; font-size: 11px; color: #94a3b8;">
-            You can download your PDF ticket with its scannable QR code anytime from your AeroWings profile.
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; text-align: center; margin-top: 24px;">
+          <p style="margin: 0 0 4px; font-size: 14px; color: #002b49; font-weight: 800; letter-spacing: 0.4px;">Official Ticket QR Code</p>
+          <p style="margin: 0 0 14px; font-size: 12px; color: #475569;">
+            Flight <strong>${booking.flight.flightNumber}</strong> &bull; ${booking.flight.origin.code} &rarr; ${booking.flight.destination.code} &bull; PNR <strong>${booking.pnr}</strong>
+          </p>
+          <div style="display: inline-block; background: #ffffff; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px;">
+            <img
+              src="${qrImageSrc}"
+              alt="QR Code containing passenger and flight details for ${booking.flight.flightNumber} - PNR ${booking.pnr}"
+              width="200"
+              height="200"
+              style="display: block; width: 200px; height: 200px; border: 0;"
+            />
+          </div>
+          <p style="margin: 12px 0 0; font-size: 11px; color: #475569;">
+            Scan this QR code to view registered passenger details, flight itinerary, phone number, and registered email ID directly.
+          </p>
+          <p style="margin: 6px 0 0; font-size: 11px; color: #94a3b8;">
+            No external links or passwords are embedded inside this QR code.
           </p>
         </div>
       </div>
@@ -351,7 +431,31 @@ export function renderBookingConfirmationEmailHtml(
 export async function sendBookingConfirmationEmail(booking: Booking, appBaseUrl?: string): Promise<SendEmailResult> {
   const { apiKey, fromEmail } = getResendConfig();
   const toEmail = booking.contactEmail.trim().toLowerCase();
-  const { subject, html } = renderBookingConfirmationEmailHtml(booking, appBaseUrl);
+  const baseUrl = (appBaseUrl || process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const qrPayloadText = buildTicketQrPayload(booking, {
+    code: booking.originalCurrency || booking.fareBreakdown?.currency || 'USD',
+    rateFromUSD: booking.exchangeRate || 1,
+  });
+
+  let qrBase64: string | null = null;
+  try {
+    const qrBuffer = await QRCode.toBuffer(qrPayloadText, {
+      type: 'png',
+      errorCorrectionLevel: 'M',
+      margin: 2,
+      width: 360,
+      color: { dark: '#002b49', light: '#ffffff' },
+    });
+    qrBase64 = qrBuffer.toString('base64');
+  } catch (err) {
+    console.error('[AeroWings Email Service] Failed to generate inline QR PNG:', err);
+  }
+
+  const { subject, html } = renderBookingConfirmationEmailHtml(
+    booking,
+    baseUrl,
+    qrBase64 ? 'cid:ticket-qr' : undefined
+  );
 
   const isTestAddress = isResendTestRecipient(toEmail);
   const isKeyConfigured = Boolean(apiKey && !apiKey.includes('1234567890abcdef') && apiKey.startsWith('re_'));
@@ -376,18 +480,31 @@ export async function sendBookingConfirmationEmail(booking: Booking, appBaseUrl?
   }
 
   try {
+    const payload: Record<string, any> = {
+      from: fromEmail,
+      to: [toEmail],
+      subject: isTestAddress ? `[Resend Sandbox Test] ${subject}` : subject,
+      html,
+    };
+
+    if (qrBase64) {
+      payload.attachments = [
+        {
+          filename: `aerowings-ticket-${booking.pnr}-qr.png`,
+          content: qrBase64,
+          content_type: 'image/png',
+          content_id: 'ticket-qr',
+        },
+      ];
+    }
+
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: [toEmail],
-        subject: isTestAddress ? `[Resend Sandbox Test] ${subject}` : subject,
-        html,
-      }),
+      body: JSON.stringify(payload),
     });
 
     const data = await response.json().catch(() => ({}));

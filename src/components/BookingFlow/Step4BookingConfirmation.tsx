@@ -110,12 +110,12 @@ export function Step4BookingConfirmation({
         <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
         <div>
           <h3 className="text-sm font-bold text-amber-950">
-            Booking Review & Pending Payment Notice
+            Booking Review & Pending Email Verification
           </h3>
           <p className="text-xs text-amber-800 mt-1 leading-relaxed">
             Please carefully review your flight schedule, passenger details, assigned seats, baggage selections, and customer contact information below.
             <strong className="text-amber-950 font-bold block mt-1">
-              Notice: Your booking remains in PENDING status until simulated payment authorization and email OTP verification are completed in Step 5.
+              Notice: Your booking remains in PENDING status until mandatory email OTP verification is completed in Step 5.
             </strong>
           </p>
         </div>
@@ -382,7 +382,7 @@ export function Step4BookingConfirmation({
           onClick={onNext}
           className="flex items-center gap-2 py-3 px-6 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl transition-colors shadow-xs text-sm"
         >
-          <span>Proceed to Pay & Verify OTP (Step 5)</span>
+          <span>Proceed to Email OTP Verification (Step 5)</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

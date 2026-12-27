@@ -98,6 +98,7 @@ export interface Booking {
   fareBreakdown: FareBreakdown;
   originalCurrency?: string;
   originalAmount?: number;
+  exchangeRate?: number;
   baggageDetails?: BookingBaggageSummary;
   paymentStatus: 'PAID' | 'PENDING' | 'REFUNDED';
   paymentMethod: string;

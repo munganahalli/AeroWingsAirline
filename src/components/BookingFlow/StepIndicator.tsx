@@ -14,7 +14,7 @@ const STEPS: { number: BookingStep; label: string; description: string }[] = [
   { number: 2, label: 'Seat Selection', description: 'Select aircraft seats' },
   { number: 3, label: 'Traveler Details', description: 'Passenger information' },
   { number: 4, label: 'Booking Confirmation', description: 'Review details' },
-  { number: 5, label: 'Pay & Verify OTP', description: 'Payment & security' },
+  { number: 5, label: 'Verify Email OTP', description: 'Email OTP & ticket' },
 ];
 
 export function StepIndicator({ currentStep, onStepClick, maxAccessibleStep, isConfirmed }: StepIndicatorProps) {

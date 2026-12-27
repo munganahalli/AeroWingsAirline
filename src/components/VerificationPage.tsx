@@ -16,6 +16,7 @@ import {
 import { useCurrency } from '../context/CurrencyContext.tsx';
 import { verifyTicketToken } from '../lib/api.ts';
 import { downloadElectronicTicketPdf } from '../lib/pdfTicket.ts';
+import { buildTicketQrPayload } from '../lib/qrPayload.ts';
 
 interface VerificationPageProps {
   initialToken?: string;
@@ -39,17 +40,22 @@ export function VerificationPage({ initialToken, onNavigateHome }: VerificationP
   }, [initialToken]);
 
   useEffect(() => {
-    if (verifiedData?.verificationToken) {
-      const url = `${window.location.origin}/booking/verify/${verifiedData.verificationToken}`;
-      QRCode.toDataURL(url, {
-        margin: 1,
-        width: 256,
+    if (verifiedData) {
+      const qrSource = verifiedData.rawBooking || verifiedData;
+      const qrPayload = buildTicketQrPayload(qrSource, {
+        code: currency.code,
+        rateFromUSD: currency.rateFromUSD,
+      });
+      QRCode.toDataURL(qrPayload, {
+        errorCorrectionLevel: 'M',
+        margin: 2,
+        width: 360,
         color: { dark: '#002b49', light: '#ffffff' },
       })
         .then((dataUrl) => setQrCodeDataUrl(dataUrl))
         .catch(() => {});
     }
-  }, [verifiedData]);
+  }, [verifiedData, currency.code, currency.rateFromUSD]);
 
   const handleLookup = async (tokenToVerify?: string) => {
     const input = (tokenToVerify || tokenInput).trim();
@@ -309,37 +315,69 @@ export function VerificationPage({ initialToken, onNavigateHome }: VerificationP
             </div>
           </div>
 
-          {/* Converted Ticket Fare Breakdown */}
+          {/* Converted Ticket Fare Breakdown & Details-Only QR Code */}
           {verifiedData.fareBreakdown && (
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-              <span className="text-slate-700 font-bold block mb-1">
-                Verified Fare & Payment Receipt ({currency.code}):
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
-                <div>
-                  <span className="text-slate-500 block text-[11px]">Base Fare</span>
-                  <span className="font-mono font-bold text-slate-800">
-                    {formatPrice(verifiedData.fareBreakdown.baseFare)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500 block text-[11px]">Taxes & Fees</span>
-                  <span className="font-mono font-bold text-slate-800">
-                    {formatPrice(verifiedData.fareBreakdown.taxesAndFees)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500 block text-[11px]">Total Paid Amount</span>
-                  <span className="font-mono font-black text-blue-950 text-sm">
-                    {formatPrice(verifiedData.fareBreakdown.totalAmount)}
-                  </span>
-                  {currency.code !== 'USD' && (
-                    <span className="text-[10px] text-slate-400 block">
-                      (${verifiedData.fareBreakdown.totalAmount.toFixed(2)} USD)
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+              <div className="md:col-span-2 space-y-2">
+                <span className="text-slate-700 font-bold block mb-1">
+                  Verified Fare Breakdown ({currency.code}):
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+                  <div>
+                    <span className="text-slate-500 block text-[11px]">Base Fare</span>
+                    <span className="font-mono font-bold text-slate-800">
+                      {formatPrice(verifiedData.fareBreakdown.baseFare)}
                     </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block text-[11px]">Taxes & Fees</span>
+                    <span className="font-mono font-bold text-slate-800">
+                      {formatPrice(verifiedData.fareBreakdown.taxesAndFees)}
+                    </span>
+                  </div>
+                  {verifiedData.fareBreakdown.seatSelectionFee > 0 && (
+                    <div>
+                      <span className="text-slate-500 block text-[11px]">Seat Fees</span>
+                      <span className="font-mono font-bold text-slate-800">
+                        {formatPrice(verifiedData.fareBreakdown.seatSelectionFee)}
+                      </span>
+                    </div>
                   )}
+                  <div>
+                    <span className="text-slate-500 block text-[11px]">Total Fare ({currency.code})</span>
+                    <span className="font-mono font-black text-blue-950 text-sm">
+                      {formatPrice(verifiedData.fareBreakdown.totalAmount)}
+                    </span>
+                    {currency.code !== 'USD' && (
+                      <span className="text-[10px] text-slate-400 block">
+                        (${verifiedData.fareBreakdown.totalAmount.toFixed(2)} USD)
+                      </span>
+                    )}
+                  </div>
                 </div>
+                {(verifiedData.contactEmail || verifiedData.contactPhone) && (
+                  <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-600">
+                    {verifiedData.contactEmail && (
+                      <span><strong className="text-slate-800">Email:</strong> {verifiedData.contactEmail}</span>
+                    )}
+                    {verifiedData.contactPhone && (
+                      <span><strong className="text-slate-800">Phone:</strong> {verifiedData.contactPhone}</span>
+                    )}
+                  </div>
+                )}
               </div>
+
+              {qrCodeDataUrl && (
+                <div className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-white border border-slate-200 text-center">
+                  <img
+                    src={qrCodeDataUrl}
+                    alt={`Ticket details QR for ${verifiedData.flightNumber}`}
+                    className="w-28 h-28 object-contain"
+                  />
+                  <span className="text-[9px] font-mono font-bold text-blue-900 mt-1">SCAN FOR TICKET DETAILS</span>
+                  <span className="text-[8px] text-slate-500">Passenger, Flight, Phone &amp; Email</span>
+                </div>
+              )}
             </div>
           )}
 

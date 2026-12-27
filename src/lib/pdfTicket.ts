@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
 import type { Booking } from '../types/index.ts';
+import { buildTicketQrPayload } from './qrPayload.ts';
 
 export interface PdfCurrencyInfo {
   code: string;
@@ -19,38 +20,33 @@ export async function generateElectronicTicketPdf(
     format: 'a4',
   });
 
-  const baseUrl = appBaseUrl || window.location.origin;
-  const verificationUrl = `${baseUrl}/booking/verify/${booking.verificationToken}`;
-  const homepageUrl = `${baseUrl}/`;
+  const effectiveCurrencyCode = (displayCurrency?.code || booking.originalCurrency || 'USD').toUpperCase();
+  const effectiveRate =
+    displayCurrency?.rateFromUSD && displayCurrency.rateFromUSD > 0
+      ? displayCurrency.rateFromUSD
+      : booking.exchangeRate && booking.exchangeRate > 0
+      ? booking.exchangeRate
+      : 1;
 
-  // Generate high-resolution QR Code for ticket verification
+  // Generate high-resolution QR Code containing ONLY passenger, flight, phone & email details
+  const qrPayloadText = buildTicketQrPayload(booking, {
+    code: effectiveCurrencyCode,
+    rateFromUSD: effectiveRate,
+  });
+
   let verificationQrDataUrl = '';
   try {
-    verificationQrDataUrl = await QRCode.toDataURL(verificationUrl, {
-      margin: 1,
-      width: 256,
+    verificationQrDataUrl = await QRCode.toDataURL(qrPayloadText, {
+      errorCorrectionLevel: 'M',
+      margin: 2,
+      width: 360,
       color: {
         dark: '#002b49',
         light: '#ffffff',
       },
     });
   } catch (err) {
-    console.error('Failed to generate verification QR code for PDF', err);
-  }
-
-  // Generate homepage QR Code
-  let homepageQrDataUrl = '';
-  try {
-    homepageQrDataUrl = await QRCode.toDataURL(homepageUrl, {
-      margin: 1,
-      width: 180,
-      color: {
-        dark: '#334155',
-        light: '#ffffff',
-      },
-    });
-  } catch (err) {
-    console.error('Failed to generate homepage QR code for PDF', err);
+    console.error('Failed to generate ticket details QR code for PDF', err);
   }
 
   // --- BRAND HEADER ---
@@ -86,8 +82,8 @@ export async function generateElectronicTicketPdf(
   doc.setDrawColor(226, 232, 240);
   doc.roundedRect(16, 44, 178, 26, 3, 3, 'FD');
 
-  const rate = displayCurrency?.rateFromUSD || 1;
-  const currCode = (displayCurrency?.code || 'USD').toUpperCase();
+  const rate = effectiveRate;
+  const currCode = effectiveCurrencyCode;
   const safeSymbolMap: Record<string, string> = {
     USD: '$',
     EUR: 'EUR',
@@ -106,9 +102,10 @@ export async function generateElectronicTicketPdf(
   const safeCurrencyPrefix = safeSymbolMap[currCode] || currCode;
   const formatAmount = (usdVal: number) => {
     const val = (usdVal || 0) * rate;
+    const decimals = currCode === 'INR' || currCode === 'JPY' ? 0 : 2;
     const formattedNum = val.toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
     });
     return `${safeCurrencyPrefix} ${formattedNum}`;
   };
@@ -305,14 +302,14 @@ export async function generateElectronicTicketPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.5);
   doc.setTextColor(0, 43, 73);
-  doc.text('SCAN TO VERIFY TICKET', 136, lowerY + 37);
+  doc.text('SCAN FOR TICKET DETAILS', 139, lowerY + 37);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(6.5);
   doc.setTextColor(100, 116, 139);
-  doc.text('Live Airline Database Validation', 135, lowerY + 41);
-  doc.text('No passwords or OTPs embedded', 135, lowerY + 45);
-  doc.text(`Token: ${booking.verificationToken.substring(0, 12)}...`, 135, lowerY + 49);
+  doc.text('Passenger & Flight Details', 142, lowerY + 41);
+  doc.text('Phone & Registered Email ID', 141, lowerY + 45);
+  doc.text('No links or passwords embedded', 139, lowerY + 49);
 
   // --- SECURITY & AIRPORT INSTRUCTIONS ---
   const noticeY = lowerY + 57;
@@ -341,11 +338,13 @@ export async function generateElectronicTicketPdf(
     20,
     noticeY + 15
   );
-  doc.text(`3. Official Ticket Verification Link: ${verificationUrl}`, 20, noticeY + 19);
   doc.text(
-    '4. AeroWings Website: ' +
-      homepageUrl +
-      ' | Customer Support & Assistance: bookings@aerowings.com',
+    `3. Registered Email: ${booking.contactEmail || 'N/A'} | Contact Phone: ${booking.contactPhone || 'N/A'}`,
+    20,
+    noticeY + 19
+  );
+  doc.text(
+    `4. Customer Support: bookings@aerowings.com | Flight: ${booking.flight.flightNumber} (${booking.flight.origin.code} -> ${booking.flight.destination.code})`,
     20,
     noticeY + 23
   );

@@ -12,6 +12,7 @@ import {
 import { downloadElectronicTicketPdf } from '../../lib/pdfTicket.ts';
 import { resendBookingEmail } from '../../lib/api.ts';
 import { useCurrency } from '../../context/CurrencyContext.tsx';
+import { buildTicketQrPayload } from '../../lib/qrPayload.ts';
 import type { Booking } from '../../types/index.ts';
 
 interface BookingSuccessModalProps {
@@ -28,20 +29,23 @@ export function BookingSuccessModal({ booking, onClose, onViewMyBookings }: Book
   const [retryingEmail, setRetryingEmail] = useState(false);
   const [copiedToken, setCopiedToken] = useState(false);
 
-  const verificationUrl = `${window.location.origin}/booking/verify/${booking.verificationToken}`;
-
   useEffect(() => {
-    QRCode.toDataURL(verificationUrl, {
-      margin: 1,
-      width: 256,
+    const qrPayload = buildTicketQrPayload(booking, {
+      code: currency.code,
+      rateFromUSD: currency.rateFromUSD,
+    });
+    QRCode.toDataURL(qrPayload, {
+      errorCorrectionLevel: 'M',
+      margin: 2,
+      width: 360,
       color: {
         dark: '#002b49',
         light: '#ffffff',
       },
     })
       .then((url) => setQrCodeDataUrl(url))
-      .catch((err) => console.error('Failed to generate verification QR code', err));
-  }, [verificationUrl]);
+      .catch((err) => console.error('Failed to generate ticket details QR code', err));
+  }, [booking, currency.code, currency.rateFromUSD]);
 
   const handleDownload = async () => {
     setDownloadingPdf(true);
@@ -61,7 +65,7 @@ export function BookingSuccessModal({ booking, onClose, onViewMyBookings }: Book
   const handleRetryEmail = async () => {
     setRetryingEmail(true);
     try {
-      const res = await resendBookingEmail(booking.id);
+      const res = await resendBookingEmail(booking.id, currency.code);
       setEmailStatus(res.deliveryStatus);
     } catch (err) {
       console.error('Failed to retry email delivery', err);
@@ -134,6 +138,9 @@ export function BookingSuccessModal({ booking, onClose, onViewMyBookings }: Book
             <div>
               <div className="font-bold text-slate-900">Confirmation Sent Exclusively to Customer:</div>
               <div className="text-blue-900 font-mono text-[11px] font-semibold">{booking.contactEmail}</div>
+              {booking.contactPhone && (
+                <div className="text-slate-600 font-mono text-[11px]">Phone: {booking.contactPhone}</div>
+              )}
             </div>
           </div>
 
@@ -231,8 +238,8 @@ export function BookingSuccessModal({ booking, onClose, onViewMyBookings }: Book
                 <QrCode className="w-12 h-12 text-slate-400" />
               </div>
             )}
-            <span className="text-[9px] font-mono font-bold text-slate-700 mt-1">SCAN TO VERIFY</span>
-            <span className="text-[8px] text-slate-500">Official Electronic Ticket</span>
+            <span className="text-[9px] font-mono font-bold text-slate-700 mt-1">SCAN FOR TICKET DETAILS</span>
+            <span className="text-[8px] text-slate-500">Passenger, Flight, Phone &amp; Email</span>
           </div>
         </div>
 

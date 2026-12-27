@@ -194,6 +194,19 @@ export function AdminPortal() {
   const [userActionMessage, setUserActionMessage] = useState<string | null>(null);
   const [userActionError, setUserActionError] = useState<string | null>(null);
 
+  // In-app notification banner & confirm modal (replaces blocked window.alert/confirm in iframe)
+  const [adminBanner, setAdminBanner] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    title: string;
+    message: string;
+    confirmLabel: string;
+    destructive?: boolean;
+    onConfirm: () => Promise<void> | void;
+  } | null>(null);
+  const showBanner = (type: 'success' | 'error' | 'info', message: string) => {
+    setAdminBanner({ type, message });
+  };
+
   // Refs to allow stable SSE message handling without tearing down connections on filter change
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
@@ -211,9 +224,16 @@ export function AdminPortal() {
 
     let eventSource: EventSource | null = null;
     let pollInterval: any = null;
+    let reconnectTimer: any = null;
     let isMounted = true;
 
+    // Preload real database counts across tabs so header badges are accurate immediately
+    loadAdminUsersRef.current();
+    loadAdminPassengersRef.current();
+    loadAdminMetricsRef.current();
+
     const connectSSE = () => {
+      if (!isMounted) return;
       try {
         const sseUrl = `/api/admin/live-stream?adminEmail=${encodeURIComponent(user?.email || 'akm@gmail.com')}`;
         eventSource = new EventSource(sseUrl);
@@ -253,7 +273,8 @@ export function AdminPortal() {
             eventSource = null;
           }
           // Retry connection after 4 seconds
-          setTimeout(() => {
+          if (reconnectTimer) clearTimeout(reconnectTimer);
+          reconnectTimer = setTimeout(() => {
             if (isMounted) connectSSE();
           }, 4000);
         };
@@ -270,11 +291,13 @@ export function AdminPortal() {
         if (activeTabRef.current === 'bookings') loadAdminBookingsRef.current();
         else if (activeTabRef.current === 'users') loadAdminUsersRef.current();
         else if (activeTabRef.current === 'metrics') loadAdminMetricsRef.current();
+        else if (activeTabRef.current === 'passengers') loadAdminPassengersRef.current();
       }
     }, 4000);
 
     return () => {
       isMounted = false;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
       if (eventSource) eventSource.close();
       if (pollInterval) clearInterval(pollInterval);
     };
@@ -513,35 +536,44 @@ export function AdminPortal() {
     }
   };
 
-  const handleChangeUserRole = async (targetUserId: string, targetUserEmail: string, currentRole: 'admin' | 'customer') => {
+  const handleChangeUserRole = (targetUserId: string, targetUserEmail: string, currentRole: 'admin' | 'customer') => {
     const nextRole = currentRole === 'admin' ? 'customer' : 'admin';
-    const confirmPrompt = window.confirm(
-      `Are you sure you want to change ${targetUserEmail}'s role from ${currentRole.toUpperCase()} to ${nextRole.toUpperCase()}?`
-    );
-    if (!confirmPrompt) return;
-    try {
-      await updateAdminUserRole(targetUserId, nextRole, user?.email);
-      loadAdminUsers();
-    } catch (err: any) {
-      alert(err.message || 'Failed to update user role');
-    }
+    setConfirmDialog({
+      title: 'Change User Role',
+      message: `Are you sure you want to change ${targetUserEmail}'s role from ${currentRole.toUpperCase()} to ${nextRole.toUpperCase()}?`,
+      confirmLabel: `Switch to ${nextRole.toUpperCase()}`,
+      onConfirm: async () => {
+        try {
+          await updateAdminUserRole(targetUserId, nextRole, user?.email);
+          showBanner('success', `Updated ${targetUserEmail} to ${nextRole.toUpperCase()}.`);
+          loadAdminUsers();
+        } catch (err: any) {
+          showBanner('error', err.message || 'Failed to update user role');
+        }
+      },
+    });
   };
 
-  const handleDeleteUser = async (targetUserId: string, targetUserEmail: string) => {
+  const handleDeleteUser = (targetUserId: string, targetUserEmail: string) => {
     if (targetUserEmail.toLowerCase() === user?.email.toLowerCase()) {
-      alert('You cannot delete your own active administrator account.');
+      showBanner('error', 'You cannot delete your own active administrator account.');
       return;
     }
-    const confirmPrompt = window.confirm(
-      `Are you sure you want to permanently delete user account ${targetUserEmail}? This action cannot be undone.`
-    );
-    if (!confirmPrompt) return;
-    try {
-      await deleteAdminUser(targetUserId, user?.email);
-      loadAdminUsers();
-    } catch (err: any) {
-      alert(err.message || 'Failed to delete user account');
-    }
+    setConfirmDialog({
+      title: 'Delete User Account',
+      message: `Are you sure you want to permanently delete user account ${targetUserEmail}? This action cannot be undone.`,
+      confirmLabel: 'Delete Account',
+      destructive: true,
+      onConfirm: async () => {
+        try {
+          await deleteAdminUser(targetUserId, user?.email);
+          showBanner('success', `User account ${targetUserEmail} removed from database.`);
+          loadAdminUsers();
+        } catch (err: any) {
+          showBanner('error', err.message || 'Failed to delete user account');
+        }
+      },
+    });
   };
 
   // -------------------------------------------------------------
@@ -574,12 +606,13 @@ export function AdminPortal() {
       setTimeout(() => {
         setStatusUpdateModalBooking(null);
         loadAdminBookings();
+        loadAdminMetrics(true);
         if (selectedBooking?.id === statusUpdateModalBooking.id) {
           setSelectedBooking(res.booking);
         }
-      }, 700);
+      }, 600);
     } catch (err: any) {
-      alert(err.message || 'Failed to update status');
+      showBanner('error', err.message || 'Failed to update booking status');
     } finally {
       setStatusUpdating(false);
     }
@@ -625,8 +658,9 @@ export function AdminPortal() {
       );
       setFlights([created, ...flights]);
       setShowAddFlight(false);
-    } catch (err) {
-      console.error('Failed to create flight', err);
+      showBanner('success', `Flight schedule ${created.flightNumber} added to database.`);
+    } catch (err: any) {
+      showBanner('error', err.message || 'Failed to create flight schedule.');
     }
   };
 
@@ -634,8 +668,9 @@ export function AdminPortal() {
     try {
       await updateAdminFlight(flightId, { status }, user?.email);
       setFlights((prev) => prev.map((f) => (f.id === flightId ? { ...f, status: status as any } : f)));
-    } catch (err) {
-      console.error('Failed to update flight status', err);
+      showBanner('success', `Flight status updated to ${status}.`);
+    } catch (err: any) {
+      showBanner('error', err.message || 'Failed to update flight status.');
     }
   };
 
@@ -745,7 +780,7 @@ export function AdminPortal() {
       loadAdminMetrics();
       loadAdminFlights();
     } catch (err: any) {
-      alert(err.message || 'Weather protection sweep failed');
+      showBanner('error', err.message || 'Weather protection sweep failed');
     } finally {
       setSweepingWeather(false);
     }
@@ -755,14 +790,14 @@ export function AdminPortal() {
     try {
       const res = await checkAndProtectBookingWeather(booking.id, simulateAdverse);
       if (res.cancelled) {
-        alert(`Adverse Weather Alert! Flight ${booking.flight.flightNumber} has been automatically cancelled due to adverse weather. Full 100% refund of $${res.refundAmount} USD (${formatPrice(res.refundAmount)}) credited to customer database.`);
+        showBanner('info', `Adverse Weather Alert! Flight ${booking.flight.flightNumber} has been automatically cancelled. Full 100% refund of $${res.refundAmount} USD (${formatPrice(res.refundAmount)}) credited to customer database.`);
       } else {
-        alert(`Weather Clear! Flight ${booking.flight.flightNumber} (${booking.flight.origin.code} → ${booking.flight.destination.code}) cleared with safe meteorological conditions.`);
+        showBanner('success', `Weather Clear! Flight ${booking.flight.flightNumber} (${booking.flight.origin.code} → ${booking.flight.destination.code}) cleared with safe meteorological conditions.`);
       }
       loadAdminBookings();
       loadAdminMetrics();
     } catch (err: any) {
-      alert(err.message || 'Weather check failed');
+      showBanner('error', err.message || 'Weather check failed');
     }
   };
 
@@ -867,6 +902,36 @@ export function AdminPortal() {
         </div>
       </div>
 
+      {/* In-app Admin Notification Banner (replaces window.alert) */}
+      {adminBanner && (
+        <div
+          className={`p-4 rounded-2xl border text-xs flex items-center justify-between gap-3 shadow-xs ${
+            adminBanner.type === 'error'
+              ? 'bg-rose-50 border-rose-300 text-rose-900'
+              : adminBanner.type === 'info'
+              ? 'bg-amber-50 border-amber-300 text-amber-950'
+              : 'bg-emerald-50 border-emerald-300 text-emerald-950'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            {adminBanner.type === 'error' ? (
+              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+            ) : (
+              <CheckCircle2 className={`w-5 h-5 shrink-0 ${adminBanner.type === 'info' ? 'text-amber-600' : 'text-emerald-600'}`} />
+            )}
+            <span className="font-semibold">{adminBanner.message}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAdminBanner(null)}
+            className="opacity-70 hover:opacity-100 p-1 shrink-0"
+            aria-label="Dismiss notification"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Weather Sweep Notification if triggered */}
       {weatherSweepMessage && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs flex items-center justify-between shadow-xs">
@@ -880,6 +945,38 @@ export function AdminPortal() {
           >
             <X className="w-4 h-4" />
           </button>
+        </div>
+      )}
+
+      {/* In-app Confirm Dialog (replaces window.confirm blocked in iframe) */}
+      {confirmDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+          <div className="relative w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl space-y-4">
+            <h3 className="text-base font-bold text-slate-900">{confirmDialog.title}</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">{confirmDialog.message}</p>
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setConfirmDialog(null)}
+                className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const action = confirmDialog.onConfirm;
+                  setConfirmDialog(null);
+                  await action();
+                }}
+                className={`px-4 py-2 rounded-xl text-white text-xs font-bold shadow-xs ${
+                  confirmDialog.destructive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-900 hover:bg-blue-800'
+                }`}
+              >
+                {confirmDialog.confirmLabel}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

@@ -277,6 +277,11 @@ function MainApp() {
     date: string;
   }) => {
     setIsBookingConfirmed(false);
+    setConfirmedBooking(null);
+    setIsSuccessModalOpen(false);
+    try {
+      localStorage.removeItem('aerowings_confirmed_booking');
+    } catch {}
     setLoadingFlights(true);
     try {
       const results = await fetchFlights({
@@ -361,7 +366,7 @@ function MainApp() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-slate-50 text-slate-900 flex flex-col font-sans">
       {/* Navigation Bar with Restored AeroWings Design & Multi-Currency */}
       <Navbar
         currentView={currentView}
@@ -374,10 +379,10 @@ function MainApp() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1">
+      <main className="flex-1 w-full min-w-0">
         {/* VIEW 1: HOME */}
         {currentView === 'home' && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-10 sm:space-y-12">
             <HeroSearch airports={airports} onSearch={handleHeroSearch} />
 
             {/* Travel Options Card Layout Grid (Components of card grid for travel options & packages) */}
@@ -405,8 +410,14 @@ function MainApp() {
                   </button>
                   <button
                     onClick={() => {
+                      setIsBookingConfirmed(false);
+                      setConfirmedBooking(null);
+                      try {
+                        localStorage.removeItem('aerowings_confirmed_booking');
+                      } catch {}
                       setCurrentView('booking');
                       setCurrentStep(1);
+                      setMaxAccessibleStep(1);
                     }}
                     className="text-xs font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1 transition-colors"
                   >
@@ -595,6 +606,11 @@ function MainApp() {
         {currentView === 'flight-status' && (
           <LiveFlightStatus
             onSelectFlightForBooking={(fl, cb) => {
+              setIsBookingConfirmed(false);
+              setConfirmedBooking(null);
+              try {
+                localStorage.removeItem('aerowings_confirmed_booking');
+              } catch {}
               handleSelectFlight(fl, cb);
               setCurrentView('booking');
               setCurrentStep(2);

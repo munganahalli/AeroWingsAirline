@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Lock, Mail, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { requestPasswordReset, submitPasswordReset, verifyOtp } from '../../lib/api.ts';
@@ -16,6 +16,7 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToSignIn }: ForgotP
   const [otpCode, setOtpCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [cooldown, setCooldown] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -23,10 +24,31 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToSignIn }: ForgotP
 
   const passwordRules = checkPasswordRules(newPassword);
 
+  useEffect(() => {
+    let timer: any;
+    if (cooldown > 0) {
+      timer = setInterval(() => setCooldown((c) => c - 1), 1000);
+    }
+    return () => clearInterval(timer);
+  }, [cooldown]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setStep('REQUEST_EMAIL');
+      setOtpCode('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setError(null);
+      setSuccessMsg(null);
+      setSimulatedNotice(null);
+      setCooldown(0);
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
-  const handleRequestOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRequestOtp = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setError(null);
     if (!email || !email.includes('@')) {
       setError('Please enter a valid registered email address.');
@@ -37,9 +59,14 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToSignIn }: ForgotP
     try {
       const res = await requestPasswordReset(email.trim().toLowerCase());
       setStep('VERIFY_AND_RESET');
+      setCooldown(60);
       if (res.simulatedCode) {
         setOtpCode(res.simulatedCode);
-        setSimulatedNotice(`Password reset code ${res.simulatedCode} dispatched to ${email} (pre-filled for test mode).`);
+        setSimulatedNotice(
+          res.isDomainRestriction
+            ? `Resend sandbox sender cannot email unverified addresses directly. Preview code for ${email}: ${res.simulatedCode} (pre-filled).`
+            : `Password reset code ${res.simulatedCode} dispatched to ${email} (pre-filled for test mode).`
+        );
       } else {
         setSimulatedNotice(res.message || `Password reset code dispatched to ${email}. Please check your inbox.`);
       }
@@ -85,8 +112,8 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToSignIn }: ForgotP
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-      <div className="relative w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-2xl my-auto">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 transition-colors"
@@ -167,6 +194,16 @@ export function ForgotPasswordModal({ isOpen, onClose, onBackToSignIn }: ForgotP
                 placeholder="000000"
                 className="w-full tracking-[8px] text-center text-2xl font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl py-2.5 text-blue-950 placeholder-slate-400 focus:outline-none focus:border-blue-700 focus:bg-white transition-colors"
               />
+              <div className="flex justify-end mt-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleRequestOtp()}
+                  disabled={cooldown > 0 || loading}
+                  className="text-xs font-bold text-blue-900 hover:text-blue-700 disabled:text-slate-400 disabled:cursor-not-allowed"
+                >
+                  {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend Code'}
+                </button>
+              </div>
             </div>
 
             <div>

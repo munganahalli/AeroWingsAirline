@@ -6,7 +6,6 @@ import {
   Check,
   CheckCircle2,
   Copy,
-  CreditCard,
   Download,
   Lock,
   Mail,
@@ -19,6 +18,7 @@ import { useAuth } from '../../context/AuthContext.tsx';
 import { useCurrency } from '../../context/CurrencyContext.tsx';
 import { createBooking, sendOtp, verifyOtp } from '../../lib/api.ts';
 import { downloadElectronicTicketPdf } from '../../lib/pdfTicket.ts';
+import { buildTicketQrPayload } from '../../lib/qrPayload.ts';
 import type { Booking, BookingDraft } from '../../types/index.ts';
 
 interface Step5Props {
@@ -40,13 +40,6 @@ export function Step5PayAndVerifyOtp({
 }: Step5Props) {
   const { user } = useAuth();
   const { formatPrice, currency } = useCurrency();
-
-  // Payment state
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'aeropay' | 'wire'>('card');
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardExpiry, setCardExpiry] = useState('');
-  const [cardCvc, setCardCvc] = useState('');
-  const [cardName, setCardName] = useState('');
 
   // Email OTP state
   const [otpSent, setOtpSent] = useState(false);
@@ -72,16 +65,20 @@ export function Step5PayAndVerifyOtp({
 
   useEffect(() => {
     if (effectiveBooking) {
-      const verificationUrl = `${window.location.origin}/booking/verify/${effectiveBooking.verificationToken}`;
-      QRCode.toDataURL(verificationUrl, {
-        margin: 1,
-        width: 256,
+      const qrPayload = buildTicketQrPayload(effectiveBooking, {
+        code: currency.code,
+        rateFromUSD: currency.rateFromUSD,
+      });
+      QRCode.toDataURL(qrPayload, {
+        errorCorrectionLevel: 'M',
+        margin: 2,
+        width: 360,
         color: { dark: '#002b49', light: '#ffffff' },
       })
         .then((url) => setQrCodeDataUrl(url))
-        .catch((err) => console.error('Failed to generate verification QR code', err));
+        .catch((err) => console.error('Failed to generate ticket details QR code', err));
     }
-  }, [effectiveBooking]);
+  }, [effectiveBooking, currency.code, currency.rateFromUSD]);
 
   // Cooldown countdown
   useEffect(() => {
@@ -101,29 +98,46 @@ export function Step5PayAndVerifyOtp({
     return () => clearInterval(timer);
   }, [otpSent, expirySeconds]);
 
+  const autoSentEmailRef = React.useRef<string>('');
+
   // Auto-send OTP on step mount to customer's exact email address ONLY if not already confirmed
   useEffect(() => {
-    if (!effectiveBooking && !otpSent && draft.contactEmail) {
-      handleSendOtp();
+    const cleanEmail = (draft.contactEmail || '').trim().toLowerCase();
+    if (!effectiveBooking && cleanEmail && autoSentEmailRef.current !== cleanEmail) {
+      autoSentEmailRef.current = cleanEmail;
+      setOtpSent(false);
+      setOtpVerified(false);
+      setOtpCode('');
+      handleSendOtp(cleanEmail);
     }
   }, [effectiveBooking, draft.contactEmail]);
 
-  const handleSendOtp = async () => {
+  const handleSendOtp = async (overrideEmail?: string) => {
+    const targetEmail = (overrideEmail || draft.contactEmail || '').trim().toLowerCase();
+    if (!targetEmail) {
+      setError('A valid contact email address is required to receive your OTP.');
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
-      const res = await sendOtp(draft.contactEmail, 'BOOKING_VERIFY');
+      const res = await sendOtp(targetEmail, 'BOOKING_VERIFY');
       setOtpSent(true);
       setCooldown(res.cooldownSeconds || 60);
       setExpirySeconds(300);
       if (res.simulatedCode) {
-        setOtpCode(res.simulatedCode);
-        setSimulatedNotice(`Verification code dispatched to ${draft.contactEmail}. (Dev Mode Code: ${res.simulatedCode})`);
+        setSimulatedNotice(
+          res.isDomainRestriction
+            ? `Resend sandbox sender cannot email unverified addresses directly. Enter preview code ${res.simulatedCode} below to verify ${targetEmail}.`
+            : `Verification code dispatched to ${targetEmail}. Enter code ${res.simulatedCode} below (Dev Mode).`
+        );
       } else {
-        setSimulatedNotice(`Verification code dispatched to ${draft.contactEmail}. Please check your email inbox (valid for 5 minutes).`);
+        setSimulatedNotice(`Verification code dispatched to ${targetEmail}. Please check your email inbox and enter the 6-digit code below (valid for 5 minutes).`);
       }
     } catch (err: any) {
-      setError(err.message || 'Failed to dispatch verification code to your email.');
+      setOtpSent(false);
+      setSimulatedNotice(null);
+      setError(err.message || 'Failed to dispatch verification code to your email. Please click Resend Code to try again.');
     } finally {
       setLoading(false);
     }
@@ -138,21 +152,9 @@ export function Step5PayAndVerifyOtp({
       return;
     }
 
-    // 1. Validate payment details
-    if (paymentMethod === 'card') {
-      if (cardNumber.replace(/\s/g, '').length < 16) {
-        setError('Please enter a valid 16-digit payment card number.');
-        return;
-      }
-      if (!cardExpiry || !cardCvc || !cardName.trim()) {
-        setError('Please complete all card details (Name on Card, Expiry, CVV).');
-        return;
-      }
-    }
-
-    // 2. Validate OTP
+    // Validate mandatory email OTP
     if (!otpCode || otpCode.trim().length !== 6) {
-      setError('Please enter the 6-digit email verification code.');
+      setError('Please enter the 6-digit email verification code sent to your email.');
       return;
     }
 
@@ -165,19 +167,12 @@ export function Step5PayAndVerifyOtp({
       }
 
       if (!user) {
-        setError('You must sign in or create an account to complete booking payment.');
+        setError('You must sign in or create an account to confirm your booking.');
         setLoading(false);
         return;
       }
 
-      // Step B: Submit booking creation & payment simulation
-      const paymentDescriptor =
-        paymentMethod === 'card'
-          ? `Card ending in ${cardNumber.slice(-4) || '4242'}`
-          : paymentMethod === 'aeropay'
-          ? 'AeroPay Instant Flight Wallet'
-          : 'Wire Transfer / Electronic Bank Transfer';
-
+      // Step B: Create confirmed booking & send e-ticket email with flight QR code
       const res = await createBooking({
         flightId: draft.flight!.id,
         cabinClass: draft.cabinClass,
@@ -185,10 +180,15 @@ export function Step5PayAndVerifyOtp({
         contactEmail: draft.contactEmail,
         contactPhone: draft.contactPhone,
         fareBreakdown: draft.fareBreakdown,
-        paymentMethod: paymentDescriptor,
+        paymentMethod: 'Email OTP Verified',
         otpCode: otpCode.trim(),
         userId: user.id,
         idempotencyKey,
+        displayCurrency: {
+          code: currency.code,
+          symbol: currency.symbol,
+          rateFromUSD: currency.rateFromUSD,
+        },
       });
 
       if (res.booking) {
@@ -196,7 +196,7 @@ export function Step5PayAndVerifyOtp({
         onBookingSuccess(res.booking);
       }
     } catch (err: any) {
-      setError(err.message || 'Payment authorization or booking confirmation failed.');
+      setError(err.message || 'Email verification or booking confirmation failed.');
     } finally {
       setLoading(false);
     }
@@ -377,6 +377,10 @@ export function Step5PayAndVerifyOtp({
                 </div>
               ))}
             </div>
+            <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
+              <span><strong className="text-slate-800">Registered Email:</strong> {confirmedBooking.contactEmail}</span>
+              <span><strong className="text-slate-800">Phone:</strong> {confirmedBooking.contactPhone || 'Not Provided'}</span>
+            </div>
           </div>
 
           {/* Fare Breakdown (with active Currency Conversion) & QR Code */}
@@ -404,7 +408,7 @@ export function Step5PayAndVerifyOtp({
                 </div>
               )}
               <div className="flex justify-between pt-2 border-t border-slate-200 text-sm font-bold text-slate-900">
-                <span>Total Paid ({currency.code}):</span>
+                <span>Total Fare ({currency.code}):</span>
                 <span className="font-mono text-base text-blue-950 font-black">
                   {formatPrice(confirmedBooking.fareBreakdown.totalAmount)}
                 </span>
@@ -418,12 +422,14 @@ export function Step5PayAndVerifyOtp({
 
             <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
               {qrCodeDataUrl ? (
-                <img src={qrCodeDataUrl} alt="Ticket Verification QR" className="w-28 h-28 object-contain" />
+                <img src={qrCodeDataUrl} alt={`Ticket Verification QR for ${confirmedBooking.flight.flightNumber}`} className="w-28 h-28 object-contain" />
               ) : (
                 <div className="w-28 h-28 bg-white flex items-center justify-center"><QrCode className="w-8 h-8 text-slate-400" /></div>
               )}
-              <span className="text-[9px] font-mono font-bold text-blue-900 mt-1">GATE VALIDATION QR</span>
-              <span className="text-[8px] text-slate-500">Scan to Verify Ticket Authenticity</span>
+              <span className="text-[9px] font-mono font-bold text-blue-900 mt-1">
+                {confirmedBooking.flight.flightNumber} • {confirmedBooking.flight.origin.code} → {confirmedBooking.flight.destination.code}
+              </span>
+              <span className="text-[8px] text-slate-500">Scan for Passenger, Flight, Phone &amp; Email</span>
             </div>
           </div>
         </div>
@@ -468,15 +474,15 @@ export function Step5PayAndVerifyOtp({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
         <div>
           <span className="text-xs font-bold text-blue-900 tracking-wider uppercase">Final Step 5</span>
-          <h2 className="text-xl font-bold text-slate-900 mt-0.5">Pay & Verify Email OTP</h2>
+          <h2 className="text-xl font-bold text-slate-900 mt-0.5">Verify Email OTP</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Security verification and instant electronic ticket issuance
+            Mandatory email verification before issuing your QR-coded e-ticket
           </p>
         </div>
 
         <div className="flex items-center gap-2 text-xs font-mono font-bold text-blue-950 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-lg">
-          <Lock className="w-3.5 h-3.5" />
-          <span>Amount: {formattedTotal} (${draft.fareBreakdown.totalAmount.toFixed(2)} USD)</span>
+          <Lock className="w-3.5 h-3.5 shrink-0" />
+          <span>Fare Total: {formattedTotal} (${draft.fareBreakdown.totalAmount.toFixed(2)} USD)</span>
         </div>
       </div>
 
@@ -502,229 +508,90 @@ export function Step5PayAndVerifyOtp({
         </div>
       )}
 
-      {simulatedNotice && (
-        <div className="flex items-start gap-2.5 p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs">
-          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-blue-700" />
-          <span>{simulatedNotice}</span>
+      {/* MANDATORY CUSTOMER EMAIL VERIFICATION ONLY */}
+      <div className="max-w-xl mx-auto p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-xs min-w-0">
+        <div className="flex items-center gap-2 pb-3 border-b border-slate-100 text-sm font-bold text-slate-900">
+          <Mail className="w-4 h-4 text-blue-900 shrink-0" />
+          <span>Mandatory Customer Email Verification</span>
         </div>
-      )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* LEFT COLUMN: PAYMENT METHOD */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-xs">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <CreditCard className="w-4 h-4 text-blue-900" />
-              <span>1. Payment Details (Simulated Gateway)</span>
-            </div>
-            <span className="text-[10px] text-amber-800 font-bold bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-              Simulated Processing
+        <div className="text-xs text-slate-600 leading-relaxed">
+          To verify your booking and issue your official Electronic Ticket with a scannable QR code for{' '}
+          <strong className="text-slate-900">
+            {draft.flight ? `${draft.flight.flightNumber} (${draft.flight.origin.code} → ${draft.flight.destination.code})` : 'your selected flight'}
+          </strong>
+          , a 6-digit OTP was sent exclusively to:
+          <div className="font-bold text-blue-950 font-mono text-sm mt-1.5 p-2.5 rounded-lg bg-blue-50 border border-blue-200 break-all">
+            {draft.contactEmail}
+          </div>
+        </div>
+
+        {simulatedNotice && (
+          <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs flex items-start gap-2 animate-in fade-in">
+            <Mail className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+            <span className="text-[11px] font-medium leading-relaxed">{simulatedNotice}</span>
+          </div>
+        )}
+
+        <div>
+          <label className="block text-xs font-bold text-slate-700 mb-1.5 text-center">
+            Enter 6-Digit Verification Code
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              inputMode="numeric"
+              required
+              maxLength={6}
+              value={otpCode}
+              onChange={(e) => {
+                setOtpCode(e.target.value.replace(/\D/g, ''));
+                setOtpVerified(false);
+              }}
+              placeholder="000000"
+              className="w-full tracking-[5px] sm:tracking-[8px] text-center text-xl sm:text-2xl font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl py-3 text-blue-950 placeholder-slate-400 focus:outline-none focus:border-blue-700 focus:bg-white transition-colors"
+            />
+            {otpVerified && (
+              <div className="absolute right-3.5 top-3.5 text-emerald-600">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between text-xs text-slate-500 mt-2.5">
+            <span>
+              Expires in:{' '}
+              <strong className="text-slate-800">
+                {Math.floor(expirySeconds / 60)}:{(expirySeconds % 60).toString().padStart(2, '0')}
+              </strong>
             </span>
-          </div>
-
-          {/* Payment Method Selector */}
-          <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
-              onClick={() => setPaymentMethod('card')}
-              className={`p-3 rounded-xl border text-left transition-all ${
-                paymentMethod === 'card'
-                  ? 'bg-blue-50 border-blue-600 text-blue-950 font-bold shadow-xs'
-                  : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-              }`}
+              onClick={() => handleSendOtp()}
+              disabled={cooldown > 0 || loading}
+              className="text-blue-900 hover:text-blue-700 font-bold disabled:text-slate-400 disabled:cursor-not-allowed transition-colors"
             >
-              <div className="text-xs">Credit/Debit</div>
-              <div className="text-[10px] text-slate-500 mt-0.5">Visa / MC / Amex</div>
+              {cooldown > 0 ? `Resend in ${cooldown}s` : otpSent ? 'Resend Code' : 'Send OTP Code'}
             </button>
-            <button
-              type="button"
-              onClick={() => setPaymentMethod('aeropay')}
-              className={`p-3 rounded-xl border text-left transition-all ${
-                paymentMethod === 'aeropay'
-                  ? 'bg-blue-50 border-blue-600 text-blue-950 font-bold shadow-xs'
-                  : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <div className="text-xs">AeroPay</div>
-              <div className="text-[10px] text-slate-500 mt-0.5">Flight Wallet</div>
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaymentMethod('wire')}
-              className={`p-3 rounded-xl border text-left transition-all ${
-                paymentMethod === 'wire'
-                  ? 'bg-blue-50 border-blue-600 text-blue-950 font-bold shadow-xs'
-                  : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <div className="text-xs">Bank Wire</div>
-              <div className="text-[10px] text-slate-500 mt-0.5">Direct Transfer</div>
-            </button>
-          </div>
-
-          {paymentMethod === 'card' && (
-            <div className="space-y-3 pt-2">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Name on Card</label>
-                <input
-                  type="text"
-                  required
-                  value={cardName}
-                  onChange={(e) => setCardName(e.target.value)}
-                  placeholder="e.g. Elena Rostova"
-                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-700 focus:bg-white transition-colors"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Card Number</label>
-                <div className="relative">
-                  <CreditCard className="absolute left-3.5 top-2.5 w-4 h-4 text-slate-400" />
-                  <input
-                    type="text"
-                    required
-                    maxLength={19}
-                    value={cardNumber}
-                    onChange={(e) => {
-                      const v = e.target.value.replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim();
-                      setCardNumber(v);
-                    }}
-                    placeholder="4242 4242 4242 4242"
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-3.5 py-2 text-sm text-slate-900 font-mono focus:outline-none focus:border-blue-700 focus:bg-white transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Expiry Date</label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={5}
-                    value={cardExpiry}
-                    onChange={(e) => setCardExpiry(e.target.value)}
-                    placeholder="MM/YY"
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 font-mono focus:outline-none focus:border-blue-700 focus:bg-white transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">CVV / CVC</label>
-                  <input
-                    type="password"
-                    required
-                    maxLength={4}
-                    value={cardCvc}
-                    onChange={(e) => setCardCvc(e.target.value.replace(/\D/g, ''))}
-                    placeholder="123"
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 font-mono focus:outline-none focus:border-blue-700 focus:bg-white transition-colors"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {paymentMethod === 'aeropay' && (
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-2">
-              <p>
-                AeroPay Flight Wallet will authorize <strong>${draft.fareBreakdown.totalAmount.toFixed(2)} USD</strong> ({formattedTotal}) directly upon OTP validation.
-              </p>
-              <div className="flex items-center gap-2 text-emerald-700 font-bold">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Wallet Connected • Zero transaction fee</span>
-              </div>
-            </div>
-          )}
-
-          {paymentMethod === 'wire' && (
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-2">
-              <p>Direct electronic bank settlement through SWIFT/ACH network.</p>
-              <p className="text-slate-500">Guaranteed instant airline ticket reservation lock.</p>
-            </div>
-          )}
-
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500 flex items-center gap-2">
-            <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span>256-bit TLS encrypted transaction. Payment is securely processed upon OTP verification.</span>
           </div>
         </div>
 
-        {/* RIGHT COLUMN: EMAIL OTP SECURITY VERIFICATION */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-xs">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-100 text-sm font-bold text-slate-900">
-            <Mail className="w-4 h-4 text-blue-900" />
-            <span>2. Mandatory Customer Email Verification</span>
-          </div>
-
-          <div className="text-xs text-slate-600 leading-relaxed">
-            To prevent fraud and guarantee delivery of your official Electronic Ticket, a 6-digit code was dispatched exclusively to:
-            <div className="font-bold text-blue-950 font-mono text-sm mt-1.5 p-2.5 rounded-lg bg-blue-50 border border-blue-200">
-              {draft.contactEmail}
-            </div>
-          </div>
-
-          {simulatedNotice && (
-            <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs flex items-center gap-2 animate-in fade-in">
-              <Mail className="w-4 h-4 text-blue-700 shrink-0" />
-              <span className="text-[11px] font-medium leading-relaxed">{simulatedNotice}</span>
-            </div>
-          )}
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5 text-center">
-              Enter 6-Digit Verification Code
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                maxLength={6}
-                value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                placeholder="000000"
-                className="w-full tracking-[8px] text-center text-2xl font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl py-3 text-blue-950 placeholder-slate-400 focus:outline-none focus:border-blue-700 focus:bg-white transition-colors"
-              />
-              {otpVerified && (
-                <div className="absolute right-3.5 top-3.5 text-emerald-600">
-                  <CheckCircle2 className="w-5 h-5" />
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between text-xs text-slate-500 mt-2.5">
-              <span>
-                Expires in:{' '}
-                <strong className="text-slate-800">
-                  {Math.floor(expirySeconds / 60)}:{(expirySeconds % 60).toString().padStart(2, '0')}
-                </strong>
-              </span>
-              <button
-                type="button"
-                onClick={handleSendOtp}
-                disabled={cooldown > 0 || loading}
-                className="text-blue-900 hover:text-blue-700 font-bold disabled:text-slate-400 disabled:cursor-not-allowed transition-colors"
-              >
-                {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend Code'}
-              </button>
-            </div>
-          </div>
-
-          {/* Security rules list */}
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1.5">
-            <div className="font-bold text-slate-800 mb-1">AeroWings Email OTP Rules:</div>
-            <div>✓ Valid for 5 minutes with single-use token consumption</div>
-            <div>✓ Rate-limited with 60-second cooldown protection</div>
-            <div>✓ Dispatched exclusively to customer's contact email</div>
-            <div>✓ Confirmed booking email will be sent automatically via Resend</div>
-          </div>
+        {/* Security rules list */}
+        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1.5">
+          <div className="font-bold text-slate-800 mb-1">AeroWings Email OTP Rules:</div>
+          <div>✓ Mandatory before your flight ticket can be issued</div>
+          <div>✓ Valid for 5 minutes with single-use token consumption</div>
+          <div>✓ Rate-limited with 60-second cooldown protection</div>
+          <div>✓ Official e-ticket with QR code sent to your verified email</div>
         </div>
       </div>
 
       {/* Navigation Buttons (Backward works cleanly without clearing state!) */}
-      <div className="flex items-center justify-between pt-4 border-t border-slate-200">
+      <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-slate-200">
         <button
           type="button"
           onClick={onBack}
-          className="flex items-center gap-2 py-3 px-5 border border-slate-300 hover:border-slate-400 text-slate-700 hover:text-slate-900 font-semibold rounded-xl transition-colors text-sm"
+          className="flex items-center justify-center gap-2 py-3 px-5 border border-slate-300 hover:border-slate-400 text-slate-700 hover:text-slate-900 font-semibold rounded-xl transition-colors text-sm"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Booking Review</span>
@@ -733,17 +600,17 @@ export function Step5PayAndVerifyOtp({
         <button
           type="submit"
           disabled={loading || otpCode.length !== 6}
-          className="flex items-center gap-2 py-3 px-8 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs text-sm"
+          className="flex items-center justify-center gap-2 py-3 px-6 sm:px-8 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs text-sm"
         >
           {loading ? (
             <>
               <RefreshCw className="w-4 h-4 animate-spin" />
-              <span>Processing Payment & Issuing Ticket...</span>
+              <span>Verifying OTP & Issuing Ticket...</span>
             </>
           ) : (
             <>
               <ShieldCheck className="w-4 h-4" />
-              <span>Authorize & Confirm Booking ({formattedTotal})</span>
+              <span>Verify OTP & Confirm Booking ({formattedTotal})</span>
             </>
           )}
         </button>

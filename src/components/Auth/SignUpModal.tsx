@@ -50,6 +50,18 @@ export function SignUpModal({
     return () => clearInterval(timer);
   }, [step, expirySeconds]);
 
+  useEffect(() => {
+    if (!isOpen) {
+      setStep('DETAILS');
+      setOtpCode('');
+      setSimulatedNotice(null);
+      setError(null);
+      setSuccessMsg(null);
+      setCooldown(0);
+      setExpirySeconds(300);
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const handleSendOtp = async (e: React.FormEvent) => {
@@ -80,12 +92,16 @@ export function SignUpModal({
       setCooldown(res.cooldownSeconds || 60);
       setExpirySeconds(300);
       if (res.simulatedCode) {
-        setOtpCode(res.simulatedCode);
-        setSimulatedNotice(`Verification code ${res.simulatedCode} dispatched to ${email} (pre-filled for test mode).`);
+        setSimulatedNotice(
+          res.isDomainRestriction
+            ? `Resend sandbox sender cannot email unverified addresses directly. Enter preview code ${res.simulatedCode} below to verify ${email}.`
+            : `Verification code dispatched to ${email}. Enter code ${res.simulatedCode} below (Dev Mode).`
+        );
       } else {
-        setSimulatedNotice(`Verification code dispatched to ${email}. Please check your inbox (valid 5 minutes).`);
+        setSimulatedNotice(`Verification code dispatched to ${email}. Please check your inbox and enter the 6-digit code below (valid 5 minutes).`);
       }
     } catch (err: any) {
+      setSimulatedNotice(null);
       setError(err.message || 'Failed to dispatch verification email');
     } finally {
       setLoading(false);
@@ -101,10 +117,13 @@ export function SignUpModal({
       setCooldown(60);
       setExpirySeconds(300);
       if (res.simulatedCode) {
-        setOtpCode(res.simulatedCode);
-        setSimulatedNotice(`New verification code ${res.simulatedCode} dispatched to ${email} (pre-filled for test mode).`);
+        setSimulatedNotice(
+          res.isDomainRestriction
+            ? `Resend sandbox sender cannot email unverified addresses directly. Enter new preview code ${res.simulatedCode} below to verify ${email}.`
+            : `New verification code dispatched to ${email}. Enter code ${res.simulatedCode} below (Dev Mode).`
+        );
       } else {
-        setSimulatedNotice(`New verification code dispatched to ${email}. Please check your inbox.`);
+        setSimulatedNotice(`New verification code dispatched to ${email}. Please check your inbox and enter the 6-digit code below.`);
       }
     } catch (err: any) {
       setError(err.message || 'Failed to resend code');
@@ -143,8 +162,8 @@ export function SignUpModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-      <div className="relative w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-2xl my-auto">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 transition-colors"
@@ -322,13 +341,14 @@ export function SignUpModal({
               </label>
               <input
                 type="text"
+                inputMode="numeric"
                 maxLength={6}
                 autoFocus
                 required
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                 placeholder="000000"
-                className="w-full tracking-[8px] text-center text-2xl font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl py-3 text-blue-950 placeholder-slate-400 focus:outline-none focus:border-blue-700 focus:bg-white transition-colors"
+                className="w-full tracking-[5px] sm:tracking-[8px] text-center text-xl sm:text-2xl font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl py-3 text-blue-950 placeholder-slate-400 focus:outline-none focus:border-blue-700 focus:bg-white transition-colors"
               />
               <div className="flex items-center justify-between text-xs text-slate-500 mt-2">
                 <span>

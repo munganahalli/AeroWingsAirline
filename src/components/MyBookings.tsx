@@ -59,15 +59,23 @@ export function MyBookings() {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [resendingEmailId, setResendingEmailId] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadBookings(user?.email);
-  }, [user]);
+  const isAdmin =
+    user?.role === 'admin' ||
+    user?.email?.toLowerCase() === 'akm@gmail.com' ||
+    user?.email?.toLowerCase() === 'admin@aerowings.com';
 
-  const loadBookings = async (email?: string, pnr?: string) => {
+  useEffect(() => {
+    const initialEmail = isAdmin ? '' : user?.email || '';
+    setSearchEmail(initialEmail);
+    setSearchPnr('');
+    loadBookings(initialEmail || undefined, undefined, isAdmin);
+  }, [user, isAdmin]);
+
+  const loadBookings = async (email?: string, pnr?: string, showAll = false) => {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchMyBookings(email, pnr);
+      const data = await fetchMyBookings(email, pnr, showAll);
       setBookings(data);
     } catch (err: any) {
       setError(err.message || 'Failed to load bookings.');
@@ -78,7 +86,16 @@ export function MyBookings() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    loadBookings(searchEmail.trim() || undefined, searchPnr.trim() || undefined);
+    const cleanEmail = searchEmail.trim();
+    const cleanPnr = searchPnr.trim();
+    loadBookings(cleanEmail || undefined, cleanPnr || undefined, !cleanEmail && !cleanPnr && isAdmin);
+  };
+
+  const handleClearFilters = () => {
+    const defaultEmail = isAdmin ? '' : user?.email || '';
+    setSearchPnr('');
+    setSearchEmail(defaultEmail);
+    loadBookings(defaultEmail || undefined, undefined, isAdmin || !user);
   };
 
   const handleDownloadTicket = async (booking: Booking) => {
@@ -99,7 +116,7 @@ export function MyBookings() {
   const handleRetryEmail = async (bookingId: string) => {
     setResendingEmailId(bookingId);
     try {
-      const res = await resendBookingEmail(bookingId);
+      const res = await resendBookingEmail(bookingId, currency.code);
       setStatusMessage(`Resend email status updated: ${res.deliveryStatus}`);
       loadBookings(searchEmail || undefined, searchPnr || undefined);
     } catch (err: any) {
@@ -172,29 +189,40 @@ export function MyBookings() {
           </p>
         </div>
 
-        {/* Guest Lookup Form */}
-        <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+        {/* Guest / Customer Lookup Form */}
+        <form onSubmit={handleSearch} className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
           <input
             type="text"
             value={searchPnr}
             onChange={(e) => setSearchPnr(e.target.value.toUpperCase())}
             placeholder="PNR (e.g. AW-KL782)"
-            className="w-36 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-700 focus:bg-white"
+            className="w-full sm:w-36 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-700 focus:bg-white"
           />
           <input
             type="email"
             value={searchEmail}
             onChange={(e) => setSearchEmail(e.target.value)}
             placeholder="Customer email"
-            className="w-44 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-700 focus:bg-white"
+            className="w-full sm:w-48 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-700 focus:bg-white"
           />
-          <button
-            type="submit"
-            className="px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs transition-colors flex items-center gap-1.5 shadow-xs"
-          >
-            <Search className="w-3.5 h-3.5" />
-            <span>Search</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="submit"
+              className="flex-1 sm:flex-initial justify-center px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs transition-colors flex items-center gap-1.5 shadow-xs"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span>Search</span>
+            </button>
+            {(searchPnr || (searchEmail && (isAdmin || searchEmail !== user?.email))) && (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-colors"
+              >
+                Reset
+              </button>
+            )}
+          </div>
         </form>
       </div>
 
@@ -398,7 +426,7 @@ export function MyBookings() {
 
                       {isCancelled && !isWeatherCancelled && (
                         <span className="text-xs text-rose-600 font-medium italic">
-                          Cancelled on {new Date(booking.cancelledAt || '').toLocaleDateString()}
+                          Cancelled{booking.cancelledAt ? ` on ${new Date(booking.cancelledAt).toLocaleDateString()}` : ''}
                         </span>
                       )}
                     </div>

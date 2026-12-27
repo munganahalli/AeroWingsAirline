@@ -1,5 +1,6 @@
 import express, { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
+import QRCode from 'qrcode';
 import {
   AIRPORTS,
   bookingsStore,
@@ -35,6 +36,7 @@ import {
 } from './baggageService.ts';
 import { broadcastLiveEvent, registerLiveClient } from './liveEvents.ts';
 import { generateRouteFlights } from './flightGenerator.ts';
+import { buildTicketQrPayload } from './qrPayload.ts';
 
 export const apiRouter = express.Router();
 
@@ -614,9 +616,11 @@ apiRouter.post('/auth/send-otp', async (req: Request, res: Response) => {
   const sendResult = await sendOtpEmail(targetEmail, code, otpPurpose as any);
 
   if (!sendResult.success || sendResult.status === 'FAILED') {
+    // Do not leave an undelivered OTP active in memory
+    otpStore.delete(targetEmail);
     res.status(sendResult.isDomainRestriction ? 422 : 502).json({
       success: false,
-      error: sendResult.error || 'Resend rejected the request. Verification code could not be delivered.',
+      error: sendResult.error || 'Verification email could not be delivered. Email OTP is mandatory to continue.',
       status: 'FAILED',
       isDomainRestriction: sendResult.isDomainRestriction,
       guidance: sendResult.guidance,
@@ -627,11 +631,13 @@ apiRouter.post('/auth/send-otp', async (req: Request, res: Response) => {
   res.json({
     success: true,
     message: sendResult.simulatedCode
-      ? `Verification code dispatched to ${targetEmail} (Dev Code: ${sendResult.simulatedCode}). Valid for 5 minutes.`
-      : `Verification code dispatched to ${targetEmail}. Valid for 5 minutes.`,
+      ? `Verification code dispatched to ${targetEmail} (Dev Mode Code: ${sendResult.simulatedCode}). Valid for 5 minutes.`
+      : `Verification code sent to ${targetEmail}. Please check your inbox and enter the 6-digit OTP (valid for 5 minutes).`,
     status: sendResult.status,
     resendId: sendResult.resendId,
     simulatedCode: sendResult.simulatedCode,
+    isDomainRestriction: sendResult.isDomainRestriction,
+    guidance: sendResult.guidance,
     cooldownSeconds: 60,
     expiresInSeconds: 300,
   });
@@ -648,11 +654,16 @@ apiRouter.post('/auth/verify-otp', (req: Request, res: Response) => {
 
   const cleanEmail = email.trim().toLowerCase();
   const cleanCode = code.toString().trim();
+  const cleanPurpose = (purpose || '').toString().trim().toUpperCase();
+  if (!cleanPurpose) {
+    res.status(400).json({ error: 'Verification purpose is required (REGISTRATION, BOOKING_VERIFY, or PASSWORD_RESET).' });
+    return;
+  }
   const record = otpStore.get(cleanEmail);
   const now = Date.now();
 
-  if (!record || (purpose && record.purpose !== purpose)) {
-    res.status(400).json({ error: 'No active verification code found for this email. Please request a new code.' });
+  if (!record || record.purpose !== cleanPurpose) {
+    res.status(400).json({ error: 'No active verification code found for this email and action. Please request a new OTP.' });
     return;
   }
 
@@ -712,9 +723,14 @@ apiRouter.post('/auth/register', (req: Request, res: Response) => {
     return;
   }
 
-  // Check email verification status
+  // Check email verification status (mandatory, unexpired, registration purpose)
   const otpRecord = otpStore.get(cleanEmail);
-  if (!otpRecord || !otpRecord.verified || otpRecord.purpose !== 'REGISTRATION') {
+  if (
+    !otpRecord ||
+    !otpRecord.verified ||
+    otpRecord.purpose !== 'REGISTRATION' ||
+    Date.now() > otpRecord.expiresAt
+  ) {
     res.status(400).json({ error: 'Email verification is required before completing registration. Please verify your OTP.' });
     return;
   }
@@ -854,11 +870,15 @@ apiRouter.post('/auth/forgot-password/request', async (req: Request, res: Respon
   res.json({
     success: true,
     message: sendResult.simulatedCode
-      ? `Password reset verification code sent to ${cleanEmail} (Dev Code: ${sendResult.simulatedCode}). Valid for 5 minutes.`
+      ? sendResult.isDomainRestriction
+        ? `Resend sandbox sender cannot email unverified addresses directly. Preview code for ${cleanEmail}: ${sendResult.simulatedCode} (valid 5 minutes).`
+        : `Password reset verification code sent to ${cleanEmail} (Dev Code: ${sendResult.simulatedCode}). Valid for 5 minutes.`
       : `Password reset verification code sent to ${cleanEmail}. Valid for 5 minutes.`,
     status: sendResult.status,
     resendId: sendResult.resendId,
     simulatedCode: sendResult.simulatedCode,
+    isDomainRestriction: sendResult.isDomainRestriction,
+    guidance: sendResult.guidance,
   });
 });
 
@@ -971,17 +991,20 @@ apiRouter.post(['/bookings/create', '/booking/create'], async (req: Request, res
     return;
   }
 
-  // Validate OTP was verified for booking
+  // Validate OTP was strictly verified via /auth/verify-otp for BOOKING_VERIFY
   const otpRecord = otpStore.get(cleanEmail);
   const suppliedOtp = (body.otpCode || '').toString().trim();
-  const isOtpValid = otpRecord && (
-    otpRecord.verified ||
-    (suppliedOtp && otpRecord.code === suppliedOtp && Date.now() <= otpRecord.expiresAt)
+  const isOtpValid = Boolean(
+    otpRecord &&
+    otpRecord.verified === true &&
+    otpRecord.purpose === 'BOOKING_VERIFY' &&
+    Date.now() <= otpRecord.expiresAt &&
+    (!suppliedOtp || otpRecord.code === suppliedOtp)
   );
 
   if (!isOtpValid) {
     res.status(400).json({
-      error: 'Email verification required. Please verify the 6-digit OTP sent to your email before confirming.',
+      error: 'Mandatory email OTP verification required. Please verify the 6-digit OTP sent to your email before confirming this booking.',
     });
     return;
   }
@@ -1053,6 +1076,37 @@ apiRouter.post(['/bookings/create', '/booking/create'], async (req: Request, res
       ? (cClass === 'business' ? '35 kg Included' : cClass === 'premiumEconomy' ? '25 kg Included' : '15 kg Included')
       : (cClass === 'first' ? '3x 32 kg (96 kg total) Included' : cClass === 'business' ? '2x 32 kg (64 kg total) Included' : cClass === 'premiumEconomy' ? '2x 23 kg (46 kg total) Included' : '23 kg Included');
 
+  // Resolve customer's active display currency using live server exchange rates
+  const requestedCurrencyCode = (
+    body.displayCurrency?.code ||
+    body.currency ||
+    'USD'
+  )
+    .toString()
+    .trim()
+    .toUpperCase();
+  const allowedCurrencyCodes = new Set(['USD', 'INR', 'EUR', 'GBP', 'AED', 'CAD', 'SGD']);
+  const finalCurrencyCode = allowedCurrencyCodes.has(requestedCurrencyCode) ? requestedCurrencyCode : 'USD';
+  let resolvedRate = 1.0;
+  if (finalCurrencyCode !== 'USD') {
+    try {
+      const fxData = await fetchLiveExchangeRates();
+      const serverRate = fxData?.rates?.[finalCurrencyCode];
+      const clientRate = Number(body.displayCurrency?.rateFromUSD);
+      if (serverRate && serverRate > 0) {
+        resolvedRate = Number(serverRate);
+      } else if (Number.isFinite(clientRate) && clientRate > 0) {
+        resolvedRate = clientRate;
+      }
+    } catch {
+      const clientRate = Number(body.displayCurrency?.rateFromUSD);
+      if (Number.isFinite(clientRate) && clientRate > 0) {
+        resolvedRate = clientRate;
+      }
+    }
+  }
+  const convertedOriginalAmount = Number((totalAmount * resolvedRate).toFixed(2));
+
   const newBooking: Booking = {
     id: idempotencyKey || 'bkg_' + Math.random().toString(36).substring(2, 10),
     userId: authenticatedUser.id,
@@ -1073,8 +1127,9 @@ apiRouter.post(['/bookings/create', '/booking/create'], async (req: Request, res
       totalAmount,
       currency: 'USD',
     },
-    originalCurrency: 'USD',
-    originalAmount: totalAmount,
+    originalCurrency: finalCurrencyCode,
+    originalAmount: convertedOriginalAmount,
+    exchangeRate: resolvedRate,
     baggageDetails: body.baggageSummary || {
       cabinAllowanceSummary: defaultCabinText,
       checkedAllowanceSummary: defaultCheckedText,
@@ -1082,7 +1137,7 @@ apiRouter.post(['/bookings/create', '/booking/create'], async (req: Request, res
       selectedAddons: addons,
     },
     paymentStatus: 'PAID',
-    paymentMethod: paymentMethod || 'AeroPay Secure Card',
+    paymentMethod: paymentMethod || 'Email OTP Verified',
     paymentTransactionId: 'tx_aerowings_' + Math.random().toString(36).substring(2, 12),
     bookingStatus: 'CONFIRMED',
     createdAt: nowIso,
@@ -1143,27 +1198,55 @@ apiRouter.post(['/bookings/create', '/booking/create'], async (req: Request, res
 // GET USER'S BOOKINGS OR LOOKUP BY PNR & EMAIL / USER ID
 apiRouter.get(['/bookings/my', '/booking/my'], (req: Request, res: Response) => {
   const query = req.query || {};
-  const { email, pnr, userId } = query as Record<string, string | undefined>;
+  const { email, pnr, userId, scope } = query as Record<string, string | undefined>;
   const headerUserId = req.headers['x-user-id'] as string | undefined;
   const authHeader = req.headers.authorization;
   const effectiveUserId =
     userId || headerUserId || (authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined);
 
+  const cleanEmail = email && typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const cleanPnr = pnr && typeof pnr === 'string' ? pnr.trim().toUpperCase() : '';
+  const cleanPnrAlphaNum = cleanPnr.replace(/[^A-Z0-9]/g, '');
+
   let results = [...bookingsStore];
 
-  if (effectiveUserId) {
-    results = results.filter(
-      (b) =>
-        b.userId === effectiveUserId ||
-        (email && b.contactEmail.toLowerCase() === email.trim().toLowerCase())
+  // 1. Direct lookup by PNR always works regardless of active user session
+  if (cleanPnr) {
+    results = results.filter((b) => {
+      const bPnr = (b.pnr || '').toUpperCase();
+      const bPnrAlphaNum = bPnr.replace(/[^A-Z0-9]/g, '');
+      return bPnr === cleanPnr || (cleanPnrAlphaNum.length >= 4 && bPnrAlphaNum === cleanPnrAlphaNum);
+    });
+    if (cleanEmail) {
+      results = results.filter((b) => (b.contactEmail || '').toLowerCase() === cleanEmail);
+    }
+  } else if (cleanEmail) {
+    // 2. Explicit email lookup
+    results = results.filter((b) => (b.contactEmail || '').toLowerCase() === cleanEmail);
+  } else if (scope === 'all') {
+    // Show all reservations when explicitly requested
+    results = [...bookingsStore];
+  } else if (effectiveUserId) {
+    // 3. Default view for signed-in user: admins see all bookings, customers see their own by userId or email
+    const matchedUser = usersStore.find(
+      (u) => u.id === effectiveUserId || u.email.toLowerCase() === effectiveUserId.toLowerCase()
     );
-  } else if (email && typeof email === 'string' && email.trim()) {
-    results = results.filter((b) => b.contactEmail.toLowerCase() === email.trim().toLowerCase());
+    const isAdminUser =
+      matchedUser?.role === 'admin' ||
+      matchedUser?.email.toLowerCase() === 'akm@gmail.com' ||
+      matchedUser?.email.toLowerCase() === 'admin@aerowings.com';
+
+    if (!isAdminUser) {
+      const matchedEmail = matchedUser?.email.toLowerCase() || '';
+      results = results.filter(
+        (b) =>
+          b.userId === effectiveUserId ||
+          (matchedEmail && (b.contactEmail || '').toLowerCase() === matchedEmail)
+      );
+    }
   }
 
-  if (pnr && typeof pnr === 'string' && pnr.trim()) {
-    results = results.filter((b) => b.pnr.toUpperCase() === pnr.trim().toUpperCase());
-  }
+  results.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   res.json(results);
 });
@@ -1204,7 +1287,13 @@ function formatVerifiedBookingResponse(booking: Booking) {
     })),
     fareBreakdown: booking.fareBreakdown,
     totalAmount: booking.fareBreakdown?.totalAmount,
-    currency: booking.fareBreakdown?.currency || 'USD',
+    currency: booking.originalCurrency || booking.fareBreakdown?.currency || 'USD',
+    originalCurrency: booking.originalCurrency || 'USD',
+    originalAmount: booking.originalAmount ?? booking.fareBreakdown?.totalAmount,
+    exchangeRate: booking.exchangeRate || 1,
+    customerName: booking.customerName,
+    contactEmail: booking.contactEmail,
+    contactPhone: booking.contactPhone,
     baggageDetails: booking.baggageDetails,
     flight: booking.flight,
     paymentMethod: booking.paymentMethod,
@@ -1214,6 +1303,86 @@ function formatVerifiedBookingResponse(booking: Booking) {
     rawBooking: booking,
   };
 }
+
+// PUBLIC TICKET QR CODE PNG (DYNAMICALLY GENERATED FOR THE EXACT BOOKED FLIGHT)
+apiRouter.get(
+  ['/bookings/qr/:token.png', '/bookings/qr/:token', '/booking/qr/:token.png', '/booking/qr/:token'],
+  async (req: Request, res: Response) => {
+    const rawParam = (req.params.token || '').trim().replace(/\.png$/i, '');
+    const rawParamLower = rawParam.toLowerCase();
+    const cleanParam = rawParam.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+
+    const booking = bookingsStore.find((b) => {
+      const bToken = (b.verificationToken || '').toLowerCase();
+      const bTokenClean = bToken.replace(/[^a-zA-Z0-9]/g, '');
+      const bPnr = (b.pnr || '').toLowerCase();
+      const bPnrClean = bPnr.replace(/[^a-zA-Z0-9]/g, '');
+      const bId = (b.id || '').toLowerCase();
+      const bIdClean = bId.replace(/[^a-zA-Z0-9]/g, '');
+
+      return (
+        bToken === rawParamLower ||
+        (cleanParam.length >= 4 && bTokenClean === cleanParam) ||
+        bPnr === rawParamLower ||
+        (cleanParam.length >= 4 && bPnrClean === cleanParam) ||
+        bId === rawParamLower ||
+        (cleanParam.length >= 4 && bIdClean === cleanParam)
+      );
+    });
+
+    if (!booking) {
+      res.status(404).send('Ticket not found');
+      return;
+    }
+
+    const queryCurrency = (req.query?.currency || '').toString().trim().toUpperCase();
+    const effectiveCurrencyCode = queryCurrency || booking.originalCurrency || 'USD';
+    let effectiveRate = booking.exchangeRate || 1;
+    if (queryCurrency && queryCurrency !== (booking.originalCurrency || 'USD')) {
+      try {
+        const fxData = await fetchLiveExchangeRates();
+        if (fxData?.rates?.[queryCurrency]) {
+          effectiveRate = Number(fxData.rates[queryCurrency]);
+        }
+      } catch {
+        // fallback to saved rate
+      }
+    } else if (effectiveCurrencyCode !== 'USD' && (!effectiveRate || effectiveRate === 1)) {
+      try {
+        const fxData = await fetchLiveExchangeRates();
+        if (fxData?.rates?.[effectiveCurrencyCode]) {
+          effectiveRate = Number(fxData.rates[effectiveCurrencyCode]);
+        }
+      } catch {
+        // fallback to 1
+      }
+    }
+
+    const qrPayloadText = buildTicketQrPayload(booking, {
+      code: effectiveCurrencyCode,
+      rateFromUSD: effectiveRate,
+    });
+
+    try {
+      const pngBuffer = await QRCode.toBuffer(qrPayloadText, {
+        type: 'png',
+        errorCorrectionLevel: 'M',
+        margin: 2,
+        width: 360,
+        color: {
+          dark: '#002b49',
+          light: '#ffffff',
+        },
+      });
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Cache-Control', queryCurrency ? 'no-store' : 'public, max-age=300');
+      res.send(pngBuffer);
+    } catch (err) {
+      console.error('Failed to render ticket QR PNG:', err);
+      res.status(500).send('Failed to generate QR code');
+    }
+  }
+);
 
 // PUBLIC TICKET VERIFICATION (RESOLVED FROM QR CODE URL OR TOKEN/PNR PARAM)
 apiRouter.get(['/bookings/verify/:token', '/booking/verify/:token'], (req: Request, res: Response) => {
@@ -1340,6 +1509,25 @@ apiRouter.post(['/bookings/:id/resend-email', '/booking/:id/resend-email'], asyn
   if (!booking) {
     res.status(404).json({ error: 'Booking not found.' });
     return;
+  }
+
+  const requestedCurrency = (req.body?.currencyCode || req.body?.currency || '').toString().trim().toUpperCase();
+  const allowedCurrencies = new Set(['USD', 'INR', 'EUR', 'GBP', 'AED', 'CAD', 'SGD']);
+  if (requestedCurrency && allowedCurrencies.has(requestedCurrency)) {
+    let rate = 1.0;
+    if (requestedCurrency !== 'USD') {
+      try {
+        const fxData = await fetchLiveExchangeRates();
+        if (fxData?.rates?.[requestedCurrency]) {
+          rate = Number(fxData.rates[requestedCurrency]);
+        }
+      } catch {
+        // leave default
+      }
+    }
+    booking.originalCurrency = requestedCurrency;
+    booking.exchangeRate = rate;
+    booking.originalAmount = Number((booking.fareBreakdown.totalAmount * rate).toFixed(2));
   }
 
   const appBaseUrl = process.env.APP_URL?.trim() || `${req.protocol}://${req.get('host')}`;

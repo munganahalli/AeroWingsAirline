@@ -54,9 +54,12 @@ export function CabinSelector({ value, onChange, label = 'Cabin Class' }: CabinS
 
   useEffect(() => {
     if (!isOpen) return;
-
     const idx = CABIN_OPTIONS.findIndex((c) => c.key === value);
     setHighlightedIndex(idx >= 0 ? idx : 0);
+  }, [isOpen, value]);
+
+  useEffect(() => {
+    if (!isOpen) return;
 
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -77,7 +80,8 @@ export function CabinSelector({ value, onChange, label = 'Cabin Class' }: CabinS
         e.preventDefault();
         const selected = CABIN_OPTIONS[highlightedIndex];
         if (selected) {
-          handleSelect(selected.key);
+          onChange(selected.key);
+          setIsOpen(false);
         }
       }
     };
@@ -89,7 +93,7 @@ export function CabinSelector({ value, onChange, label = 'Cabin Class' }: CabinS
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, value, highlightedIndex]);
+  }, [isOpen, highlightedIndex, onChange]);
 
   const handleSelect = (key: CabinClass) => {
     onChange(key);
@@ -110,7 +114,7 @@ export function CabinSelector({ value, onChange, label = 'Cabin Class' }: CabinS
         id={`cabin-btn-${id}`}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-full flex items-center justify-between bg-slate-50 border rounded-xl pl-3 pr-3 py-2.5 text-left transition-all shadow-xs ${
+        className={`w-full h-[44px] flex items-center justify-between bg-slate-50 border rounded-xl px-3 text-left transition-all shadow-xs ${
           isOpen
             ? 'border-blue-600 ring-2 ring-blue-500/20 bg-white'
             : 'border-slate-300 hover:border-blue-400 focus:outline-none focus:border-blue-700 focus:bg-white'
@@ -118,19 +122,19 @@ export function CabinSelector({ value, onChange, label = 'Cabin Class' }: CabinS
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <Armchair className="w-4 h-4 text-blue-900 shrink-0" />
-          <div className="truncate">
-            <span className="text-xs font-bold text-slate-900 block truncate">
+          <div className="min-w-0 truncate">
+            <span className="text-xs font-bold text-slate-900 block truncate leading-tight">
               {selectedCabin.name}
             </span>
-            <span className="text-[10px] text-slate-500 truncate">
+            <span className="text-[10px] text-slate-500 block truncate leading-tight">
               {selectedCabin.badge}
             </span>
           </div>
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+          className={`w-4 h-4 text-slate-400 shrink-0 ml-1.5 transition-transform ${
             isOpen ? 'rotate-180 text-blue-800' : ''
           }`}
         />
@@ -139,8 +143,7 @@ export function CabinSelector({ value, onChange, label = 'Cabin Class' }: CabinS
       {/* Dropdown Box */}
       {isOpen && (
         <div
-          className="absolute left-0 mt-1.5 w-72 sm:w-80 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100"
-          style={{ maxWidth: '95vw' }}
+          className="absolute left-0 md:left-auto md:right-0 mt-1.5 w-72 sm:w-80 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100"
           role="listbox"
         >
           {CABIN_OPTIONS.map((cabin, index) => {

@@ -109,7 +109,7 @@ export function TravelersSelector({
         id={`traveler-btn-${id}`}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-full flex items-center justify-between bg-slate-50 border rounded-xl pl-3 pr-3 py-2.5 text-left transition-all shadow-xs ${
+        className={`w-full h-[44px] flex items-center justify-between bg-slate-50 border rounded-xl px-3 text-left transition-all shadow-xs ${
           isOpen
             ? 'border-blue-600 ring-2 ring-blue-500/20 bg-white'
             : 'border-slate-300 hover:border-blue-400 focus:outline-none focus:border-blue-700 focus:bg-white'
@@ -117,19 +117,19 @@ export function TravelersSelector({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <Users className="w-4 h-4 text-slate-600 shrink-0" />
-          <div className="truncate">
-            <span className="text-xs font-bold text-slate-900 block truncate">
+          <div className="min-w-0 truncate">
+            <span className="text-xs font-bold text-slate-900 block truncate leading-tight">
               {summaryLabel}
             </span>
-            <span className="text-[10px] text-slate-500">
+            <span className="text-[10px] text-slate-500 block leading-tight">
               {totalTravelers} Traveler{totalTravelers > 1 ? 's' : ''} total
             </span>
           </div>
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+          className={`w-4 h-4 text-slate-400 shrink-0 ml-1.5 transition-transform ${
             isOpen ? 'rotate-180 text-blue-800' : ''
           }`}
         />
@@ -137,10 +137,7 @@ export function TravelersSelector({
 
       {/* Popover Dropdown */}
       {isOpen && (
-        <div
-          className="absolute right-0 sm:left-0 mt-1.5 w-72 sm:w-80 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 p-4 space-y-4 animate-in fade-in zoom-in-95 duration-100"
-          style={{ maxWidth: '95vw' }}
-        >
+        <div className="absolute right-0 left-auto mt-1.5 w-72 sm:w-80 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 p-4 space-y-4 animate-in fade-in zoom-in-95 duration-100">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <div>
               <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">

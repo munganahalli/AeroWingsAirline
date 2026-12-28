@@ -47,6 +47,15 @@ interface HeroSearchProps {
   };
 }
 
+function getLocalTodayIso(offsetDays = 0): string {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
   const [tripType, setTripType] = useState<TripType>('oneWay');
   const [origin, setOrigin] = useState<string>(initialValues?.origin || 'DEL');
@@ -57,18 +66,14 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
   );
   const [validationError, setValidationError] = useState<string | null>(null);
 
+  const todayIso = getLocalTodayIso(0);
+
   const [departureDate, setDepartureDate] = useState(() => {
     if (initialValues?.date) return initialValues.date;
-    const d = new Date();
-    d.setDate(d.getDate() + 2);
-    return d.toISOString().split('T')[0];
+    return getLocalTodayIso(2);
   });
 
-  const [returnDate, setReturnDate] = useState(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 9);
-    return d.toISOString().split('T')[0];
-  });
+  const [returnDate, setReturnDate] = useState(() => getLocalTodayIso(9));
 
   // Multi-City flight legs state
   const [multiCityLegs, setMultiCityLegs] = useState<MultiCityFlightLeg[]>([
@@ -76,21 +81,13 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
       id: 'leg-1',
       origin: 'DEL',
       destination: 'DXB',
-      date: (() => {
-        const d = new Date();
-        d.setDate(d.getDate() + 2);
-        return d.toISOString().split('T')[0];
-      })(),
+      date: getLocalTodayIso(2),
     },
     {
       id: 'leg-2',
       origin: 'DXB',
       destination: 'LHR',
-      date: (() => {
-        const d = new Date();
-        d.setDate(d.getDate() + 6);
-        return d.toISOString().split('T')[0];
-      })(),
+      date: getLocalTodayIso(6),
     },
   ]);
 
@@ -102,15 +99,27 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
     setValidationError(null);
   };
 
+  const handleDepartureDateChange = (nextDate: string) => {
+    setDepartureDate(nextDate);
+    setValidationError(null);
+    if (nextDate && returnDate && returnDate < nextDate) {
+      setReturnDate(nextDate);
+    }
+  };
+
   const handleAddMultiCityLeg = () => {
     if (multiCityLegs.length >= 4) {
       setValidationError('You can search up to 4 flight legs in a single multi-city itinerary.');
       return;
     }
     const lastLeg = multiCityLegs[multiCityLegs.length - 1];
-    const prevDate = new Date(lastLeg.date || Date.now());
+    const parsedPrev = lastLeg.date ? new Date(`${lastLeg.date}T00:00:00`) : new Date();
+    const prevDate = Number.isNaN(parsedPrev.getTime()) ? new Date() : parsedPrev;
     prevDate.setDate(prevDate.getDate() + 3);
-    const nextDate = prevDate.toISOString().split('T')[0];
+    const year = prevDate.getFullYear();
+    const month = String(prevDate.getMonth() + 1).padStart(2, '0');
+    const day = String(prevDate.getDate()).padStart(2, '0');
+    const nextDate = `${year}-${month}-${day}`;
 
     setMultiCityLegs([
       ...multiCityLegs,
@@ -170,6 +179,10 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
           setValidationError(`Flight Leg ${i + 1}: Origin and destination cannot be identical.`);
           return;
         }
+        if (!leg.date) {
+          setValidationError(`Flight Leg ${i + 1}: Please select a departure date.`);
+          return;
+        }
       }
       // For multi-city, search the first leg's route
       const firstLeg = multiCityLegs[0];
@@ -197,12 +210,17 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
       return;
     }
 
+    if (!departureDate) {
+      setValidationError('Please select a departure date for your flight.');
+      return;
+    }
+
     if (tripType === 'roundTrip') {
       if (!returnDate) {
         setValidationError('Please select a return date for your round trip flight.');
         return;
       }
-      if (new Date(returnDate) < new Date(departureDate)) {
+      if (returnDate < departureDate) {
         setValidationError('Return date must be on or after your departure date.');
         return;
       }
@@ -239,8 +257,8 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
           <div className="absolute inset-0 bg-gradient-to-r from-blue-950/60 via-transparent to-blue-950/60" />
         </div>
 
-        {/* Hero Content */}
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-14 text-center space-y-3.5 w-full">
+        {/* Hero Content (bottom padding keeps text clear above the overlapping search card) */}
+        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-14 sm:pt-12 sm:pb-16 text-center space-y-3.5 w-full">
           <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-white/90 border border-blue-200 text-[10px] sm:text-xs font-bold text-blue-950 shadow-xs backdrop-blur-xs max-w-full">
             <ShieldCheck className="w-3.5 h-3.5 text-blue-700 shrink-0" />
             <span className="truncate sm:whitespace-normal">Official AeroWings Reservations • Verified OTP & E-Tickets</span>
@@ -272,7 +290,7 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
       </div>
 
       {/* Flight Search Strip Floating Card */}
-      <div className="relative z-20 -mt-8 sm:-mt-10 max-w-5xl mx-auto px-2 sm:px-6">
+      <div className="relative z-20 -mt-8 sm:-mt-10 max-w-5xl mx-auto px-3 sm:px-6">
         <form
           onSubmit={handleSubmit}
           className="p-3.5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xl space-y-4 w-full"
@@ -285,9 +303,9 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
           )}
 
           {/* Top Options Bar: Trip Types, Cabin Class & Travelers */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-slate-100">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 pb-3 border-b border-slate-100">
             {/* Trip Type Selector (One Way, Round Trip, Multi-City) */}
-            <div className="grid grid-cols-3 sm:inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/80 w-full sm:w-auto sm:self-start">
+            <div className="grid grid-cols-3 sm:inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/80 w-full sm:w-auto sm:self-start md:self-end">
               <button
                 type="button"
                 onClick={() => {
@@ -350,11 +368,11 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
             </div>
           </div>
 
-          {/* STANDARD (ONE WAY & ROUND TRIP) INPUTS */}
-          {tripType !== 'multiCity' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+          {/* ONE WAY INPUTS */}
+          {tripType === 'oneWay' && (
+            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.25fr)_auto_minmax(0,1.25fr)_minmax(0,0.95fr)] gap-3 items-end">
               {/* From (Origin) */}
-              <div className={tripType === 'roundTrip' ? 'lg:col-span-3' : 'lg:col-span-4'}>
+              <div className="min-w-0">
                 <AirportSearchSelector
                   label="From (Origin)"
                   value={origin}
@@ -369,21 +387,21 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
               </div>
 
               {/* Swap Button */}
-              <div className="flex lg:col-span-1 justify-center pb-0.5">
+              <div className="flex justify-center">
                 <button
                   type="button"
                   onClick={handleSwap}
-                  className="w-full sm:w-auto p-2.5 rounded-xl bg-slate-100 hover:bg-blue-50 border border-slate-300 hover:border-blue-300 text-slate-700 hover:text-blue-900 transition-colors shadow-xs flex items-center justify-center gap-1.5"
+                  className="w-full md:w-[44px] h-[44px] rounded-xl bg-slate-100 hover:bg-blue-50 border border-slate-300 hover:border-blue-300 text-slate-700 hover:text-blue-900 transition-colors shadow-xs flex items-center justify-center gap-1.5 shrink-0"
                   title="Swap Origin & Destination"
                   aria-label="Swap Origin & Destination"
                 >
                   <ArrowRightLeft className="w-4 h-4" />
-                  <span className="lg:hidden text-xs font-bold">Swap</span>
+                  <span className="md:hidden text-xs font-bold">Swap</span>
                 </button>
               </div>
 
               {/* To (Destination) */}
-              <div className={tripType === 'roundTrip' ? 'lg:col-span-3' : 'lg:col-span-4'}>
+              <div className="min-w-0">
                 <AirportSearchSelector
                   label="To (Destination)"
                   value={destination}
@@ -398,48 +416,128 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
               </div>
 
               {/* Departure Date */}
-              <div className={tripType === 'roundTrip' ? 'lg:col-span-2' : 'lg:col-span-3'}>
-                <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1 tracking-wide">
+              <div className="min-w-0">
+                <label
+                  htmlFor="oneway-departure-date"
+                  className="block text-[11px] font-bold text-slate-700 uppercase mb-1 tracking-wide"
+                >
                   Departure Date
                 </label>
                 <div className="relative">
-                  <Calendar className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
                   <input
+                    id="oneway-departure-date"
                     type="date"
                     value={departureDate}
-                    min={new Date().toISOString().split('T')[0]}
-                    onChange={(e) => setDepartureDate(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-2.5 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-700 focus:bg-white"
+                    min={todayIso}
+                    onChange={(e) => handleDepartureDateChange(e.target.value)}
+                    className="w-full h-[44px] bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-500/20 focus:bg-white shadow-xs transition-all"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ROUND TRIP INPUTS */}
+          {tripType === 'roundTrip' && (
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3 items-end">
+              {/* Origin / Swap / Destination */}
+              <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-3 items-end">
+                <div className="min-w-0">
+                  <AirportSearchSelector
+                    label="From (Origin)"
+                    value={origin}
+                    onChange={(code) => {
+                      setOrigin(code);
+                      setValidationError(null);
+                    }}
+                    disabledAirportCode={destination}
+                    placeholder="Select origin airport..."
+                    iconColor="text-blue-900"
+                  />
+                </div>
+
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={handleSwap}
+                    className="w-full md:w-[44px] h-[44px] rounded-xl bg-slate-100 hover:bg-blue-50 border border-slate-300 hover:border-blue-300 text-slate-700 hover:text-blue-900 transition-colors shadow-xs flex items-center justify-center gap-1.5 shrink-0"
+                    title="Swap Origin & Destination"
+                    aria-label="Swap Origin & Destination"
+                  >
+                    <ArrowRightLeft className="w-4 h-4" />
+                    <span className="md:hidden text-xs font-bold">Swap</span>
+                  </button>
+                </div>
+
+                <div className="min-w-0">
+                  <AirportSearchSelector
+                    label="To (Destination)"
+                    value={destination}
+                    onChange={(code) => {
+                      setDestination(code);
+                      setValidationError(null);
+                    }}
+                    disabledAirportCode={origin}
+                    placeholder="Select destination airport..."
+                    iconColor="text-emerald-700"
                   />
                 </div>
               </div>
 
-              {/* Return Date (Shown exclusively for Round Trip) */}
-              {tripType === 'roundTrip' && (
-                <div className="lg:col-span-3">
-                  <label className="block text-[11px] font-bold text-blue-900 uppercase mb-1 tracking-wide flex items-center justify-between">
-                    <span>Return Date</span>
-                    <span className="text-[10px] text-blue-600 font-normal">Round Trip</span>
+              {/* Departure & Return Dates */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                <div className="min-w-0">
+                  <label
+                    htmlFor="roundtrip-departure-date"
+                    className="block text-[11px] font-bold text-slate-700 uppercase mb-1 tracking-wide"
+                  >
+                    Departure Date
                   </label>
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-3 w-4 h-4 text-blue-700" />
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
                     <input
+                      id="roundtrip-departure-date"
                       type="date"
-                      value={returnDate}
-                      min={departureDate || new Date().toISOString().split('T')[0]}
-                      onChange={(e) => setReturnDate(e.target.value)}
-                      className="w-full bg-blue-50/50 border border-blue-300 rounded-xl pl-9 pr-2.5 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-700 focus:bg-white"
+                      value={departureDate}
+                      min={todayIso}
+                      onChange={(e) => handleDepartureDateChange(e.target.value)}
+                      className="w-full h-[44px] bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-500/20 focus:bg-white shadow-xs transition-all"
                     />
                   </div>
                 </div>
-              )}
+
+                <div className="min-w-0">
+                  <label
+                    htmlFor="roundtrip-return-date"
+                    className="flex items-center justify-between text-[11px] font-bold text-blue-900 uppercase mb-1 tracking-wide"
+                  >
+                    <span>Return Date</span>
+                    <span className="text-[10px] text-blue-600 font-normal normal-case">Round Trip</span>
+                  </label>
+                  <div className="relative">
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-700 pointer-events-none" />
+                    <input
+                      id="roundtrip-return-date"
+                      type="date"
+                      value={returnDate}
+                      min={departureDate || todayIso}
+                      onChange={(e) => {
+                        setReturnDate(e.target.value);
+                        setValidationError(null);
+                      }}
+                      className="w-full h-[44px] bg-blue-50/50 border border-blue-300 rounded-xl pl-9 pr-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-500/20 focus:bg-white shadow-xs transition-all"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
           {/* MULTI-CITY FLIGHT LEGS BUILDER */}
           {tripType === 'multiCity' && (
             <div className="space-y-3 pt-1">
-              <div className="text-xs font-bold text-slate-700 flex items-center justify-between">
+              <div className="text-xs font-bold text-slate-700 flex items-center justify-between gap-2">
                 <span>Multi-City Flight Segments ({multiCityLegs.length} Legs)</span>
                 <span className="text-[11px] text-slate-500 font-normal">Add up to 4 flight legs</span>
               </div>
@@ -447,16 +545,27 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
               {multiCityLegs.map((leg, index) => (
                 <div
                   key={leg.id}
-                  className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
+                  className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
                 >
-                  <div className="sm:col-span-1 flex items-center justify-center sm:justify-start pb-2">
-                    <span className="w-7 h-7 rounded-lg bg-blue-900 text-white flex items-center justify-center font-bold text-xs">
+                  <div className="md:col-span-1 flex items-center justify-between md:justify-center md:h-[44px]">
+                    <span className="w-7 h-7 rounded-lg bg-blue-900 text-white flex items-center justify-center font-bold text-xs shrink-0">
                       {index + 1}
                     </span>
+                    {multiCityLegs.length > 2 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveMultiCityLeg(index)}
+                        className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                        title="Remove Flight Segment"
+                        aria-label={`Remove flight segment ${index + 1}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
 
                   {/* Origin */}
-                  <div className="sm:col-span-4">
+                  <div className="md:col-span-4 min-w-0">
                     <AirportSearchSelector
                       label={`Flight ${index + 1}: From`}
                       value={leg.origin}
@@ -468,7 +577,7 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
                   </div>
 
                   {/* Destination */}
-                  <div className="sm:col-span-4">
+                  <div className="md:col-span-4 min-w-0">
                     <AirportSearchSelector
                       label={`Flight ${index + 1}: To`}
                       value={leg.destination}
@@ -479,31 +588,35 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
                     />
                   </div>
 
-                  {/* Date */}
-                  <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1 tracking-wide">
-                      Date
-                    </label>
-                    <div className="relative">
-                      <Calendar className="absolute left-2.5 top-3 w-3.5 h-3.5 text-slate-500" />
-                      <input
-                        type="date"
-                        value={leg.date}
-                        min={new Date().toISOString().split('T')[0]}
-                        onChange={(e) => handleUpdateMultiCityLeg(index, 'date', e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-xl pl-8 pr-2 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-700"
-                      />
+                  {/* Date & desktop remove */}
+                  <div className="md:col-span-3 flex items-end gap-1.5 min-w-0">
+                    <div className="flex-1 min-w-0">
+                      <label
+                        htmlFor={`multicity-date-${leg.id}`}
+                        className="block text-[11px] font-bold text-slate-700 uppercase mb-1 tracking-wide"
+                      >
+                        Date
+                      </label>
+                      <div className="relative">
+                        <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none" />
+                        <input
+                          id={`multicity-date-${leg.id}`}
+                          type="date"
+                          value={leg.date}
+                          min={todayIso}
+                          onChange={(e) => handleUpdateMultiCityLeg(index, 'date', e.target.value)}
+                          className="w-full h-[44px] bg-white border border-slate-300 rounded-xl pl-8 pr-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-500/20 shadow-xs"
+                        />
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Remove Button */}
-                  <div className="sm:col-span-1 flex justify-end pb-1">
                     {multiCityLegs.length > 2 && (
                       <button
                         type="button"
                         onClick={() => handleRemoveMultiCityLeg(index)}
-                        className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                        className="hidden md:flex h-[44px] w-9 items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
                         title="Remove Flight Segment"
+                        aria-label={`Remove flight segment ${index + 1}`}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -528,7 +641,7 @@ export function HeroSearch({ onSearch, initialValues }: HeroSearchProps) {
           {/* Submit Action Bar */}
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100">
             <div className="text-xs text-slate-500 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
               <span>Live real-time inventory from 100 filterable airlines</span>
             </div>
 

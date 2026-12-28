@@ -73,9 +73,11 @@ export function AirportSearchSelector({
         setIsOpen(false);
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
+        if (filteredAirports.length === 0) return;
         setHighlightedIndex((prev) => Math.min(prev + 1, filteredAirports.length - 1));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
+        if (filteredAirports.length === 0) return;
         setHighlightedIndex((prev) => Math.max(prev - 1, 0));
       } else if (e.key === 'Enter') {
         e.preventDefault();
@@ -90,18 +92,19 @@ export function AirportSearchSelector({
     document.addEventListener('keydown', handleKeyDown);
 
     // Focus search input on open
-    setTimeout(() => {
+    const focusTimer = window.setTimeout(() => {
       searchInputRef.current?.focus();
     }, 50);
 
     return () => {
+      window.clearTimeout(focusTimer);
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, filteredAirports, highlightedIndex, disabledAirportCode]);
 
   const handleSelect = (code: string) => {
-    if (code === disabledAirportCode) return;
+    if (code.toUpperCase() === (disabledAirportCode || '').toUpperCase()) return;
     onChange(code);
     setIsOpen(false);
     setSearchQuery('');
@@ -121,7 +124,7 @@ export function AirportSearchSelector({
         id={`selector-${id}`}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-full flex items-center justify-between bg-slate-50 border rounded-xl pl-3 pr-3 py-2.5 text-left transition-all shadow-xs ${
+        className={`w-full h-[44px] flex items-center justify-between bg-slate-50 border rounded-xl px-3 text-left transition-all shadow-xs ${
           isOpen
             ? 'border-blue-600 ring-2 ring-blue-500/20 bg-white'
             : 'border-slate-300 hover:border-blue-400 focus:outline-none focus:border-blue-700 focus:bg-white'
@@ -129,20 +132,20 @@ export function AirportSearchSelector({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <div className="shrink-0">
             <MapPin className={`w-4 h-4 ${iconColor}`} />
           </div>
           <div className="min-w-0">
             {selectedAirport ? (
-              <div className="flex items-center gap-2 truncate">
-                <span className="font-extrabold text-blue-950 font-mono text-sm">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="font-extrabold text-blue-950 font-mono text-sm shrink-0">
                   {selectedAirport.code}
                 </span>
                 <span className="text-slate-700 font-semibold text-xs truncate">
                   {selectedAirport.city}
                 </span>
-                <span className="text-slate-400 text-[11px] shrink-0">
+                <span className="hidden lg:inline text-slate-400 text-[11px] truncate">
                   • {selectedAirport.country}
                 </span>
               </div>
@@ -152,7 +155,7 @@ export function AirportSearchSelector({
           </div>
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+          className={`w-4 h-4 text-slate-400 shrink-0 ml-1.5 transition-transform ${
             isOpen ? 'rotate-180 text-blue-800' : ''
           }`}
         />
@@ -160,10 +163,7 @@ export function AirportSearchSelector({
 
       {/* Searchable Dropdown Popover */}
       {isOpen && (
-        <div
-          className="absolute left-0 mt-1.5 w-full sm:w-[380px] max-w-[95vw] bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100"
-          style={{ minWidth: '320px' }}
-        >
+        <div className="absolute left-0 mt-1.5 w-full sm:w-[380px] max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
           {/* Search Header */}
           <div className="p-3 bg-slate-50/80 border-b border-slate-200 space-y-2">
             <div className="relative">

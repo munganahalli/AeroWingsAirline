@@ -57,11 +57,12 @@ export function AirlineFilter({
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
 
-    setTimeout(() => {
+    const focusTimer = window.setTimeout(() => {
       searchInputRef.current?.focus();
     }, 50);
 
     return () => {
+      window.clearTimeout(focusTimer);
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
@@ -115,10 +116,7 @@ export function AirlineFilter({
 
       {/* Popover Filter Menu */}
       {isOpen && (
-        <div
-          className="absolute left-0 mt-2 w-80 sm:w-96 max-w-[95vw] bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100"
-          style={{ minWidth: '300px' }}
-        >
+        <div className="absolute left-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
           {/* Header */}
           <div className="p-3 bg-slate-50/90 border-b border-slate-200 space-y-2.5">
             <div className="flex items-center justify-between">
